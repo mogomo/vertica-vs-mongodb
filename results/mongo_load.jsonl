@@ -1,0 +1,18 @@
+{"ts": "2026-11-27T14:36:43", "set": "enron", "step": "insert", "docs": 517401, "secs": 13.0, "procs": 8, "batch": 1000, "data_mb": 936.0, "storage_mb": 373.3, "id_index_mb": 9.8}
+{"ts": "2026-11-27T14:37:12", "set": "pubmed", "step": "insert", "docs": 932746, "secs": 22.1, "procs": 8, "batch": 1000, "data_mb": 977.8, "storage_mb": 544.8, "id_index_mb": 26.0}
+{"ts": "2026-11-27T14:39:38", "set": "enron", "step": "search_index", "secs": 64.7, "mongot_data_mb": 614}
+{"ts": "2026-11-27T14:41:08", "set": "msmarco", "step": "insert", "docs": 8841823, "secs": 236.0, "procs": 8, "batch": 1000, "data_mb": 3165.3, "storage_mb": 1699.7, "id_index_mb": 234.5}
+{"ts": "2026-11-27T14:41:19", "set": "wiki_he", "step": "insert", "docs": 300000, "secs": 10.1, "procs": 8, "batch": 1000, "data_mb": 1931.4, "storage_mb": 1049.1, "id_index_mb": 8.8}
+{"ts": "2026-11-27T14:41:31", "set": "wiki_ar", "step": "insert", "docs": 300000, "secs": 10.9, "procs": 8, "batch": 1000, "data_mb": 1477.4, "storage_mb": 585.5, "id_index_mb": 6.1}
+{"ts": "2026-11-27T14:46:08", "set": "enron", "step": "search_index", "secs": 35.9, "mongot_data_mb": 357}
+{"ts": "2026-11-27T14:47:39", "set": "pubmed", "step": "search_index", "secs": 56.2, "mongot_data_mb": 569}
+{"ts": "2026-11-27T14:49:39", "set": "msmarco", "step": "search_index", "secs": 114.7, "mongot_data_mb": 2424}
+{"ts": "2026-11-27T14:50:39", "set": "wiki_he", "step": "search_index", "secs": 54.3, "mongot_data_mb": 1127}
+{"ts": "2026-11-27T14:52:09", "set": "wiki_ar", "step": "search_index", "secs": 84.9, "mongot_data_mb": 593}
+{"ts": "2026-11-27T14:59:25", "set": "wiki_ar", "step": "text_index", "secs": 88.9, "language": "none", "text_index_mb": 1297.5}
+{"ts": "2026-11-27T15:04:12", "set": "msmarco", "step": "text_index", "secs": 286.5, "language": "english", "text_index_mb": 2513.3}
+{"ts": "2026-11-27T15:06:23", "set": "enron", "step": "text_index_log", "secs": 69.5, "text_index_mb": 776.3}
+{"ts": "2026-11-27T15:06:23", "set": "msmarco", "step": "text_index_log", "secs": 286.4, "text_index_mb": 2513.3}
+{"ts": "2026-11-27T15:06:23", "set": "pubmed", "step": "text_index_log", "secs": 78.8, "text_index_mb": 882.8}
+{"ts": "2026-11-27T15:06:23", "set": "wiki_ar", "step": "text_index_log", "secs": 88.9, "text_index_mb": 1297.5}
+{"ts": "2026-11-27T15:06:23", "set": "wiki_he", "step": "text_index_log", "secs": 131.0, "text_index_mb": 1903.9}

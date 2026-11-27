@@ -1,0 +1,56 @@
+{
+  "source": "vfts benchmark (github.com/mogomo/vfts, README 'Performance', bench/results/throughput.md, joins.md): same machine, same data, same queries, same client method; measured with vfts 0.2.0 (search) and 0.4.1 (attributes), Elasticsearch 9.5.6, OpenSearch 3.10.0",
+  "sets": ["enron", "pubmed", "msmarco", "wiki_he", "wiki_ar"],
+  "throughput_c32_qps": {
+    "vfts_tserve":  {"enron": 6832, "pubmed": 11740, "msmarco": 3218, "wiki_he": 20138, "wiki_ar": 17559},
+    "vfts_batches": {"enron": 2366, "pubmed": 3029, "msmarco": 1801, "wiki_he": 3554, "wiki_ar": 3413},
+    "vfts_single":  {"enron": 1246, "pubmed": 1269, "msmarco": 928, "wiki_he": 1297, "wiki_ar": 1313},
+    "elasticsearch": {"enron": 3902, "pubmed": 7964, "msmarco": 2729, "wiki_he": 10100, "wiki_ar": 10050},
+    "opensearch":   {"enron": 3881, "pubmed": 8122, "msmarco": 2907, "wiki_he": 10166, "wiki_ar": 10469}
+  },
+  "latency_c1_mean_ms": {
+    "vfts_tserve":  {"enron": 1.77, "pubmed": 1.01, "msmarco": 2.95, "wiki_he": 0.58, "wiki_ar": 0.66},
+    "vfts_single":  {"enron": 3.88, "pubmed": 3.36, "msmarco": 3.93, "wiki_he": 3.17, "wiki_ar": 3.22},
+    "elasticsearch": {"enron": 2.75, "pubmed": 1.30, "msmarco": 3.95, "wiki_he": 1.09, "wiki_ar": 1.07},
+    "opensearch":   {"enron": 2.40, "pubmed": 1.07, "msmarco": 3.60, "wiki_he": 1.06, "wiki_ar": 1.09}
+  },
+  "build_s": {
+    "vfts": {"enron": 65.3, "pubmed": 73.4, "msmarco": 376.8, "wiki_he": 154.1, "wiki_ar": 111.1},
+    "elasticsearch": {"enron": 90.1, "pubmed": 100.0, "msmarco": 214.3, "wiki_he": 159.1, "wiki_ar": 119.0},
+    "opensearch": {"enron": 52.8, "pubmed": 51.3, "msmarco": 207.2, "wiki_he": 66.1, "wiki_ar": 47.3}
+  },
+  "build_note": "vfts: create_index + merge into one segment (0.4.1, single-threaded merge); engines: bulk load + refresh + force merge. The COPY of the text into Vertica is not included (MS MARCO 275 s).",
+  "size_mb": {
+    "vfts_cache": {"enron": 599, "pubmed": 630, "msmarco": 2787, "wiki_he": 1233, "wiki_ar": 933},
+    "vfts_tables": {"enron": 289, "pubmed": 395, "msmarco": 1599, "wiki_he": 745, "wiki_ar": 525},
+    "elasticsearch": {"enron": 1226, "pubmed": 1190, "msmarco": 4119, "wiki_he": 2279, "wiki_ar": 1588},
+    "opensearch": {"enron": 1227, "pubmed": 1190, "msmarco": 4167, "wiki_he": 2275, "wiki_ar": 1588}
+  },
+  "mrr10_msmarco": {"vfts": 0.1815, "elasticsearch": 0.1815, "opensearch": 0.1813},
+  "joins": {
+    "enron": {
+      "J1_s": {"vfts": 0.505, "elasticsearch": 231.491, "opensearch": 240.056},
+      "J2_s": {"vfts": 0.329, "elasticsearch": 2.727, "opensearch": 2.720},
+      "J3_c1_ms": {"vfts_sql": 3.37, "vfts_tserve": 0.93, "elasticsearch": 2.01, "opensearch": 1.74},
+      "J3_c32_qps": {"vfts_sql": 1262, "vfts_tserve": 14178, "elasticsearch": 8345, "opensearch": 8559},
+      "J3_nocache_c1_ms": {"vfts_tserve": 0.98, "elasticsearch": 1.34, "opensearch": 1.45},
+      "J3_nocache_c32_qps": {"vfts_tserve": 13694, "elasticsearch": 7806, "opensearch": 7804},
+      "J4_c1_ms": {"vfts_sql": 4.15, "vfts_tserve": 0.04, "elasticsearch": 0.51, "opensearch": 0.40},
+      "J4_c32_qps": {"vfts_sql": 1201, "vfts_tserve": 88248, "elasticsearch": 39910, "opensearch": 39355},
+      "J4_nocache_c1_ms": {"vfts_tserve": 1.06, "elasticsearch": 2.29, "opensearch": 2.22},
+      "J4_nocache_c32_qps": {"vfts_tserve": 6097, "elasticsearch": 4500, "opensearch": 4745}
+    },
+    "msmarco": {
+      "J1_s": {"vfts": 3.205, "elasticsearch": 888.303, "opensearch": 955.758},
+      "J2_s": {"vfts": 2.812, "elasticsearch": 12.115, "opensearch": 11.891},
+      "J3_c1_ms": {"vfts_sql": 4.06, "vfts_tserve": 2.48, "elasticsearch": 3.69, "opensearch": 3.32},
+      "J3_c32_qps": {"vfts_sql": 939, "vfts_tserve": 3978, "elasticsearch": 3881, "opensearch": 4336},
+      "J3_nocache_c1_ms": {"vfts_tserve": 3.77, "elasticsearch": 3.95, "opensearch": 3.63},
+      "J3_nocache_c32_qps": {"vfts_tserve": 2828, "elasticsearch": 2625, "opensearch": 2858},
+      "J4_c1_ms": {"vfts_sql": 4.52, "vfts_tserve": 0.06, "elasticsearch": 0.45, "opensearch": 0.39},
+      "J4_c32_qps": {"vfts_sql": 865, "vfts_tserve": 61000, "elasticsearch": 40651, "opensearch": 42030},
+      "J4_nocache_c1_ms": {"vfts_tserve": 0.81, "elasticsearch": 76.30, "opensearch": 93.52},
+      "J4_nocache_c32_qps": {"vfts_tserve": 2280, "elasticsearch": 136, "opensearch": 118}
+    }
+  }
+}

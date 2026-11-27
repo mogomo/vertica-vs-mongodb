@@ -1,0 +1,18 @@
+{"set": "enron", "what": "match counts, MongoDB Search vs vfts", "result": "40 of 40 equal, 40 within 0.1%"}
+{"set": "enron", "what": "top 10, MongoDB Search vs vfts", "result": "same scores at every rank 35 of 40, same documents above the 10th score 34"}
+{"set": "enron", "what": "top 10, MongoDB Search vs OpenSearch", "result": "same scores at every rank 36 of 40, same documents above the 10th score 35"}
+{"set": "enron", "what": "MongoDB $text vs vfts", "result": "26 of 40 queries cannot be written in $text; of the others 3 have equal counts"}
+{"set": "pubmed", "what": "match counts, MongoDB Search vs vfts", "result": "40 of 40 equal, 40 within 0.1%"}
+{"set": "pubmed", "what": "top 10, MongoDB Search vs vfts", "result": "same scores at every rank 37 of 40, same documents above the 10th score 37"}
+{"set": "pubmed", "what": "top 10, MongoDB Search vs OpenSearch", "result": "same scores at every rank 38 of 40, same documents above the 10th score 38"}
+{"set": "pubmed", "what": "MongoDB $text vs vfts", "result": "25 of 40 queries cannot be written in $text; of the others 1 have equal counts"}
+{"set": "msmarco", "what": "top 10, MongoDB Search vs vfts", "result": "same scores at every rank 6359 of 6980, same documents above the 10th score 6677"}
+{"set": "msmarco", "what": "top 10, MongoDB Search vs OpenSearch", "result": "same scores at every rank 6465 of 6980, same documents above the 10th score 6781"}
+{"set": "msmarco", "what": "MRR@10 (relevance)", "result": "MongoDB Search 0.1812; vfts 0.1815, Elasticsearch 0.1815, OpenSearch 0.1813 (published)"}
+{"set": "wiki_he", "what": "match counts, MongoDB Search vs vfts", "result": "24 of 30 equal, 30 within 0.1%"}
+{"set": "wiki_he", "what": "top 10, MongoDB Search vs vfts", "result": "same scores at every rank 29 of 30, same documents above the 10th score 29"}
+{"set": "wiki_he", "what": "top 10, MongoDB Search vs OpenSearch", "result": "same scores at every rank 30 of 30, same documents above the 10th score 30"}
+{"set": "wiki_he", "what": "MongoDB $text vs vfts", "result": "10 of 30 queries cannot be written in $text; of the others 1 have equal counts"}
+{"set": "wiki_ar", "what": "match counts, MongoDB Search vs vfts", "result": "22 of 30 equal, 30 within 0.1%"}
+{"set": "wiki_ar", "what": "top 10, MongoDB Search vs vfts", "result": "same scores at every rank 28 of 30, same documents above the 10th score 28"}
+{"set": "wiki_ar", "what": "top 10, MongoDB Search vs OpenSearch", "result": "same scores at every rank 28 of 30, same documents above the 10th score 29"}

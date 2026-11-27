@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="550" viewBox="0 0 760 550" role="img" aria-label="Full-text search, 32 clients">
+<style>
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.ax{stroke:#d9d8d4}
+.vfts{fill:#2a78d6}.es{fill:#eb6834}.os{fill:#1baf7a}.mongo{fill:#c2416b}.mongo_text{fill:#8a8984}.vfts_s{fill:#6250d6}.vfts_b{fill:#eda100}.vfts_d{fill:#174f8f}.vfts_i{fill:#5c9ce6}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.ax{stroke:#3a3a38}.vfts{fill:#3987e5}.es{fill:#d95926}.os{fill:#199e70}.mongo{fill:#e0628b}.mongo_text{fill:#a3a29c}.vfts_s{fill:#9085e9}.vfts_b{fill:#c98500}.vfts_d{fill:#7fb3f0}.vfts_i{fill:#2f6fbd}}
+text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+</style>
+<rect class="bg" width="760" height="550" rx="6"/>
+<text class="t1" x="16" y="24" font-size="15" font-weight="600">Full-text search, 32 clients</text>
+<text class="t2" x="16" y="42" font-size="12">queries per second, one query per request, higher is better</text>
+<rect class="vfts" x="16" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="30" y="61" font-size="12">vfts, tserve</text>
+<rect class="mongo" x="129.2" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="143.2" y="61" font-size="12">MongoDB Search</text>
+<rect class="es" x="255.59999999999997" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="269.59999999999997" y="61" font-size="12">Elasticsearch</text>
+<rect class="os" x="375.4" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="389.4" y="61" font-size="12">OpenSearch</text>
+<text class="t1" x="120" y="118.0" font-size="12" text-anchor="end">Enron</text>
+<path class="vfts" d="M130,80 h179.1999205482173 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-179.1999205482173 z"><title>vfts: 6832</title></path>
+<text class="t2" x="319.1999205482173" y="91" font-size="11">6,832</text>
+<path class="mongo" d="M130,97 h55.966332307081146 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-55.966332307081146 z"><title>mongo: 2236.3</title></path>
+<text class="t2" x="195.96633230708113" y="108" font-size="11">2,236</text>
+<path class="es" d="M130,114 h100.63203893137353 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-100.63203893137353 z"><title>es: 3902</title></path>
+<text class="t2" x="240.63203893137353" y="125" font-size="11">3,902</text>
+<path class="os" d="M130,131 h100.0689244214917 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-100.0689244214917 z"><title>os: 3881</title></path>
+<text class="t2" x="240.06892442149172" y="142" font-size="11">3,881</text>
+<text class="t1" x="120" y="204.0" font-size="12" text-anchor="end">PubMed</text>
+<path class="vfts" d="M130,166 h310.80782600059587 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-310.80782600059587 z"><title>vfts: 11740</title></path>
+<text class="t2" x="450.80782600059587" y="177" font-size="11">11,740</text>
+<path class="mongo" d="M130,183 h95.301221571159 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-95.301221571159 z"><title>mongo: 3703.2</title></path>
+<text class="t2" x="235.301221571159" y="194" font-size="11">3,703</text>
+<path class="es" d="M130,200 h209.55447412851325 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-209.55447412851325 z"><title>es: 7964</title></path>
+<text class="t2" x="349.5544741285132" y="211" font-size="11">7,964</text>
+<path class="os" d="M130,217 h213.79124044095738 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-213.79124044095738 z"><title>os: 8122</title></path>
+<text class="t2" x="353.7912404409574" y="228" font-size="11">8,122</text>
+<text class="t1" x="120" y="290.0" font-size="12" text-anchor="end">MS MARCO</text>
+<path class="vfts" d="M130,252 h82.29059489522297 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-82.29059489522297 z"><title>vfts: 3218</title></path>
+<text class="t2" x="222.29059489522297" y="263" font-size="11">3,218</text>
+<path class="mongo" d="M130,269 h28.362995332207767 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-28.362995332207767 z"><title>mongo: 1206.9</title></path>
+<text class="t2" x="168.36299533220776" y="280" font-size="11">1,207</text>
+<path class="es" d="M130,286 h69.17807130797497 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-69.17807130797497 z"><title>es: 2729</title></path>
+<text class="t2" x="209.17807130797496" y="297" font-size="11">2,729</text>
+<path class="os" d="M130,303 h73.95113715363989 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-73.95113715363989 z"><title>os: 2907</title></path>
+<text class="t2" x="213.95113715363988" y="314" font-size="11">2,907</text>
+<text class="t1" x="120" y="376.0" font-size="12" text-anchor="end">Wikipedia, Hebrew</text>
+<path class="vfts" d="M130,338 h536.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-536.0 z"><title>vfts: 20138</title></path>
+<text class="t2" x="676.0" y="349" font-size="11">20,138</text>
+<path class="mongo" d="M130,355 h117.79362399443838 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-117.79362399443838 z"><title>mongo: 4542.0</title></path>
+<text class="t2" x="257.79362399443835" y="366" font-size="11">4,542</text>
+<path class="es" d="M130,372 h266.8312642764922 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-266.8312642764922 z"><title>es: 10100</title></path>
+<text class="t2" x="406.8312642764922" y="383" font-size="11">10,100</text>
+<path class="os" d="M130,389 h268.6010527361208 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-268.6010527361208 z"><title>os: 10166</title></path>
+<text class="t2" x="408.6010527361208" y="400" font-size="11">10,166</text>
+<text class="t1" x="120" y="462.0" font-size="12" text-anchor="end">Wikipedia, Arabic</text>
+<path class="vfts" d="M130,424 h466.84417519118085 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-466.84417519118085 z"><title>vfts: 17559</title></path>
+<text class="t2" x="606.8441751911809" y="435" font-size="11">17,559</text>
+<path class="mongo" d="M130,441 h93.06753401529447 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-93.06753401529447 z"><title>mongo: 3619.9</title></path>
+<text class="t2" x="233.06753401529448" y="452" font-size="11">3,620</text>
+<path class="es" d="M130,458 h265.49051544344024 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-265.49051544344024 z"><title>es: 10050</title></path>
+<text class="t2" x="405.49051544344024" y="469" font-size="11">10,050</text>
+<path class="os" d="M130,475 h276.7259906644155 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-276.7259906644155 z"><title>os: 10469</title></path>
+<text class="t2" x="416.7259906644155" y="486" font-size="11">10,469</text>
+<line class="ax" x1="130" y1="74" x2="130" y2="496" stroke-width="1"/>
+</svg>

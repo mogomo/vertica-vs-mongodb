@@ -1,0 +1,7 @@
+STATUS.md
+private/
+__pycache__/
+*.pyc
+build/
+out/
+.DS_Store
