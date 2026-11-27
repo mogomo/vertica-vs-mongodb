@@ -5,3 +5,6 @@ __pycache__/
 build/
 out/
 .DS_Store
+VIDEO/manim/media/
+VIDEO/manim/__pycache__/
+*.mp4
