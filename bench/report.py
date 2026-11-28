@@ -119,7 +119,8 @@ def svg_bars(path, title, unit, groups, better, series):
 def svg_glance(path, f):
     """One-page summary card: hero numbers (each from a recorded result), the search throughput ratio
     per collection, and where MongoDB wins."""
-    W, H = 1000, 460
+    extra = 17 * max(len(f.get("lose", [])) - 2, 0)        # a third footer line makes the card taller
+    W, H = 1000, 460 + extra
     blue, rose = COLORS["vfts"], COLORS["mongo"]
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="vfts against MongoDB at a glance">',
          "<style>.bg{fill:#fcfcfb}.tile{fill:#f2f1ee}.t1{fill:#0b0b0b}.t2{fill:#52514e}.ax{stroke:#bdbcb7}"
@@ -155,7 +156,7 @@ def svg_glance(path, f):
         s += [f'<line class="ax" x1="{x1}" y1="{top - 6}" x2="{x1}" y2="{y_end + 6}" stroke-width="1.5" stroke-dasharray="4 3"/>',
               f'<text class="t2" x="{x1}" y="{y_end + 22}" font-size="11" text-anchor="middle">1.0x = MongoDB Search</text>']
     for i, line in enumerate(f.get("lose", [])):
-        s.append(f'<text class="t2" x="24" y="{H - 40 + 17 * i}" font-size="12">{line}</text>')
+        s.append(f'<text class="t2" x="24" y="{H - 40 - extra + 17 * i}" font-size="12">{line}</text>')
     s.append("</svg>")
     with open(path, "w") as fh:
         fh.write("\n".join(s))
@@ -215,13 +216,17 @@ def main():
     B, S = pub["build_s"], pub["size_mb"]
     vb = {x["set"]: x for x in vh if x.get("test") == "build"}
     md += ["## Load, index build and size", "",
-           table(["Collection", "MongoDB insert (s)", "MongoDB Search index (s)", "MongoDB $text index (s)", "vfts 0.6.0 build + merge, today (s)",
+           table(["Collection", "MongoDB insert (s)", "MongoDB Search index, ready (s)", "MongoDB $text index (s)", "vfts 0.6.0 searchable (create_index), today (s)",
+                  "vfts 0.6.0 + merge into one segment, today (s)",
                   "vfts 0.4.1 build + merge, published (s)", "Elasticsearch (s)", "OpenSearch (s)"],
                  [[NAMES[d], fmt(mload(d, "insert", "secs")), fmt(mload(d, "search_index", "secs")), fmt(mload(d, "text_index_log", "secs")),
-                   fmt(vb[d]["index_s"]) if d in vb else "-", fmt(B["vfts"][d]), fmt(B["elasticsearch"][d]), fmt(B["opensearch"][d])] for d in SETS]), "",
-           table(["Collection", "MongoDB collection on disk (MB)", "MongoDB Search index (MB)", "MongoDB $text index (MB)", "vfts node cache (MB)", "vfts index tables (MB)", "Elasticsearch (MB)"],
+                   fmt(vb[d]["build_s"]) if d in vb else "-", fmt(vb[d]["index_s"]) if d in vb else "-", fmt(B["vfts"][d]), fmt(B["elasticsearch"][d]), fmt(B["opensearch"][d])] for d in SETS]), "",
+           table(["Collection", "MongoDB collection on disk (MB)", "MongoDB Search index (MB)", "MongoDB $text index (MB)", "vfts index tables, stored in the database (MB)", "vfts node cache, per node (MB)", "Elasticsearch (MB)"],
                  [[NAMES[d], fmt(mload(d, "insert", "storage_mb"), 0), fmt(mload(d, "search_index", "mongot_data_mb")), fmt(mload(d, "text_index_log", "text_index_mb"), 0),
-                   fmt(S["vfts_cache"][d]), fmt(S["vfts_tables"][d]), fmt(S["elasticsearch"][d])] for d in SETS]), ""]
+                   fmt(S["vfts_tables"][d]), fmt(S["vfts_cache"][d]), fmt(S["elasticsearch"][d])] for d in SETS]), "",
+           "vfts is searchable when `create_index` returns; the merge into one segment (which the search tests used) is "
+           "optional. MongoDB Search: until the index is READY. The vfts index tables are the index stored in the database "
+           "(backed up; in Eon held once in communal storage); the node cache is the copy each node searches.", ""]
 
     # ---------------------------------------------------------------- home ground
     def hv(rows, name, field, rounds=True):
@@ -317,14 +322,17 @@ def main():
     svg_bars(os.path.join(CHARTS, "freshness.svg"), "A new document: until a search finds it (Enron)", "milliseconds from the write, median of 20",
              [("Searchable after", {"vfts": fv.get("tsearch, live view"), "mongo": fv.get("$search"), "mongo_text": fv.get("$text")})],
              "lower is better", [("vfts", "vfts, live view"), ("mongo", "MongoDB Search"), ("mongo_text", "MongoDB $text")])
-    bs = [("vfts", "vfts 0.6.0 (build + merge)"), ("mongo", "MongoDB Search"), ("mongo_text", "MongoDB $text"), ("es", "Elasticsearch"), ("os", "OpenSearch")]
+    bs = [("vfts", "vfts 0.6.0, searchable"), ("vfts_d", "vfts 0.6.0 + merge into one segment"), ("mongo", "MongoDB Search, ready"),
+          ("mongo_text", "MongoDB $text"), ("es", "Elasticsearch"), ("os", "OpenSearch")]
     svg_bars(os.path.join(CHARTS, "build.svg"), "Index build time", "seconds (the data already loaded)",
-             [(NAMES[d], {"vfts": vb[d]["index_s"] if d in vb else None, "mongo": mload(d, "search_index", "secs"), "mongo_text": mload(d, "text_index_log", "secs"),
+             [(NAMES[d], {"vfts": vb[d]["build_s"] if d in vb else None, "vfts_d": vb[d]["index_s"] if d in vb else None,
+                          "mongo": mload(d, "search_index", "secs"), "mongo_text": mload(d, "text_index_log", "secs"),
                           "es": B["elasticsearch"][d], "os": B["opensearch"][d]}) for d in SETS], "lower is better", bs)
-    svg_bars(os.path.join(CHARTS, "size.svg"), "Index size", "MB on disk (vfts: node cache)",
-             [(NAMES[d], {"vfts": S["vfts_cache"][d], "mongo": mload(d, "search_index", "mongot_data_mb"),
+    svg_bars(os.path.join(CHARTS, "size.svg"), "Index size", "MB on disk",
+             [(NAMES[d], {"vfts": S["vfts_tables"][d], "vfts_d": S["vfts_cache"][d], "mongo": mload(d, "search_index", "mongot_data_mb"),
                           "mongo_text": mload(d, "text_index_log", "text_index_mb"), "es": S["elasticsearch"][d]}) for d in SETS],
-             "lower is better", [("vfts", "vfts node cache"), ("mongo", "MongoDB Search"), ("mongo_text", "MongoDB $text"), ("es", "Elasticsearch")])
+             "lower is better", [("vfts", "vfts index, stored in the database"), ("vfts_d", "vfts node cache, the copy each node searches"),
+                                 ("mongo", "MongoDB Search"), ("mongo_text", "MongoDB $text"), ("es", "Elasticsearch")])
     # the one-page card
     rr = lambda a, b: a / b if a and b else None
     tp_r = [rr(tp[d]["vfts"], tp[d]["mongo"]) for d in SETS]
@@ -332,6 +340,7 @@ def main():
     gd_r = [rr(get[d]["vfts_d"], get[d]["mongo"]) for d in SETS]
     wr_r = [rr(one(mh, f"mongo_write_{d}_c32", "qps"), one(vh, f"vfts_write4_{d}_c32", "qps")) for d in ("enron", "msmarco")]
     rng = lambda v: (min(x for x in v if x), max(x for x in v if x)) if any(v) else (None, None)
+    st_r = rng([rr(S["vfts_tables"][d], mload(d, "search_index", "mongot_data_mb")) for d in SETS])
     svg_glance(os.path.join(CHARTS, "glance.svg"), {
         "tiles": [(f"{rng(tp_r)[0]:.1f}-{rng(tp_r)[1]:.1f}x", "full-text search", "queries per second, 32 clients|vfts tserve vs MongoDB Search"),
                   (f"{rng(fe_r)[0]:.1f}-{rng(fe_r)[1]:.1f}x", "search + fetch", "the top 10 with their text|vs MongoDB Search"),
@@ -339,8 +348,9 @@ def main():
                   (f"{fv.get('$search', 0) / fv.get('tsearch, live view', 1):.0f}x sooner", "new document searchable",
                    f"{fv.get('tsearch, live view', 0):.0f} ms vs {fv.get('$search', 0):.0f} ms|(MongoDB Search)")],
         "ratios": [(NAMES[d], r) for d, r in zip(SETS, tp_r) if r],
-        "lose": [f"Where MongoDB wins: single-document writes ({rng(wr_r)[0]:.0f}-{rng(wr_r)[1]:.0f}x the documents per second of vfts with 4 sessions),",
-                 "building its search index (1.2-3x faster) and its size, moving 1% of Enron to another custodian (0.24 s vs 0.33 s)."]})
+        "lose": [f"Where MongoDB wins: sustained single-document writes ({rng(wr_r)[0]:.0f}-{rng(wr_r)[1]:.0f}x the inserts per second), a full index build",
+                 f"with vfts's merge into one segment (1.25-3x), a smaller copy on each search node. vfts stores the smaller index ({100 * st_r[0]:.0f}-{100 * st_r[1]:.0f}% of MongoDB Search's)",
+                 "and is searchable sooner on 3 of 5 collections."]})
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write("\n".join(md) + "\n")
     print("wrote results/summary.md and results/charts/")

@@ -25,10 +25,12 @@ documents. Reading a document by its id, MongoDB's core operation, vfts's new di
 **756,413 to 1,256,301 reads per second against MongoDB's 243,648 to 278,833**, at 0.011 to 0.017 ms
 against 0.025 ms. Counting every match of a question per attribute value (a facet) is 48 times
 faster on MS MARCO, adding an attribute to every document 54 to 69 times, and a new document is
-searchable after 25 ms instead of 0.8 s. **MongoDB wins where it should**: many small writes (4 to 8
-times the documents per second), building its search index (1.2 to 3 times faster) and keeping it
-smaller, a small partial update on Enron, and reads of long articles when vfts serves them through
-its search statement. Both find the same documents (MRR@10 0.1815 against
+searchable after 25 ms instead of 0.8 s, 32 times sooner. The index vfts stores in the database
+is the smaller one on every collection (66 to 89% of MongoDB Search's), and it is searchable sooner
+on three of the five. **MongoDB wins where it should**: a sustained stream of single-document writes
+(4 to 8 times the documents per second), the full index build when vfts adds its optional merge
+into one segment, a smaller copy of the index on each search node, a small partial update on
+Enron, and reads of long articles when vfts serves them through its search statement. Both find the same documents (MRR@10 0.1815 against
 0.1812). MongoDB's built-in `$text` index is not a contender for this work: it can express a third
 to two thirds of the queries and answers in seconds.
 
@@ -44,6 +46,7 @@ to two thirds of the queries and answers in seconds.
 - [Filters and facets](#filters-and-facets)
 - [New documents](#new-documents)
 - [How soon is a new document found](#how-soon-is-a-new-document-found)
+- [The index: build and size](#the-index-build-and-size)
 - [What was built: the functions, one by one](#what-was-built-the-functions-one-by-one)
 - [Where MongoDB wins](#where-mongodb-wins)
 - [Choosing](#choosing)
@@ -150,7 +153,9 @@ vfts answers in three ways now:
 - **The broker reads the store itself** (`--docs direct`): **756,413 to 1,256,301 per second**,
   0.011 to 0.017 ms with one client. Three to almost five times MongoDB. The broker does this only
   for a user while that user's `tserve` statement runs: that statement is Vertica's proof that the
-  user logged in and may read the index's view.
+  user logged in and may read the index's view. The store is a snapshot as of the last
+  `refresh_docs`: a row written after it is read by id after the next refresh (search finds it at
+  once), where MongoDB's `find` returns the latest version.
 - **From the table itself** (`--docs input`): the `tserve` statement reads the table's rows when it
   starts, with the user's own `SELECT`, and keeps them in memory. As fast as the store (168,172 to
   258,286 reads per second), no store to refresh, row access policies applied; it costs the read at
@@ -188,8 +193,10 @@ attribute shows the two models: MongoDB rewrites the documents and mongot indexe
 *New documents per second, one per request, 32 clients, each acknowledged once durable.* The vfts
 broker gathers the documents that arrive while a COPY runs into the next COPY (group commit), but
 a Vertica commit is a catalog transaction and they largely serialize. **This is MongoDB's
-strongest result, and it is clear**: for an application that writes many single documents, use a
-document database, or batch the writes for Vertica.
+clearest result**: under a sustained stream of single-document writes it accepts 4 to 8 times as
+many per second. Vertica is built to load in batches, so such a stream is best batched on its way
+into Vertica. For one write, both answer well under a tenth of a second (MongoDB 1.8 ms, vfts
+13.9 ms on Enron), and the next test shows which of them finds the new document first.
 
 ## How soon is a new document found
 
@@ -206,6 +213,38 @@ A document is written with a word of its own, then searched for until it is foun
 vfts searches every committed row through the index's live view. MongoDB Search finds a document
 once mongot has read it from the change stream: eventually, about 0.8 s here. `$text` is updated in
 the write itself, but it is the index that cannot run the queries.
+
+## The index: build and size
+
+![Build time](../results/charts/build.svg)
+
+| Collection | vfts, searchable | MongoDB Search, ready | vfts + merge into one segment |
+|---|---:|---:|---:|
+| Enron | **31.1 s** | 35.9 s | 60.6 s |
+| PubMed | **30.4 s** | 56.2 s | 70.4 s |
+| MS MARCO | 167.3 s | **114.7 s** | 341.5 s |
+| Wikipedia, Hebrew | 91.0 s | **54.3 s** | 142.6 s |
+| Wikipedia, Arabic | **65.6 s** | 84.9 s | 106.2 s |
+
+vfts can be searched as soon as `create_index` returns: sooner than MongoDB Search on three of the
+five collections, later on the two others. The search tests used one segment per index, and the
+merge into it is optional; with it, MongoDB Search, which merges in the background and has no
+such step, completes the full build 1.25 to 3 times sooner.
+
+![Index size](../results/charts/size.svg)
+
+| Collection | vfts index, stored in the database | MongoDB Search index | vfts node cache, per node |
+|---|---:|---:|---:|
+| Enron | **289 MB** | 357 MB | 599 MB |
+| PubMed | **395 MB** | 569 MB | 630 MB |
+| MS MARCO | **1,599 MB** | 2,424 MB | 2,787 MB |
+| Wikipedia, Hebrew | **745 MB** | 1,127 MB | 1,233 MB |
+| Wikipedia, Arabic | **525 MB** | 593 MB | 933 MB |
+
+The index vfts stores in the database, the one a backup holds and, in Eon mode, the one every
+subcluster loads from communal storage, is the smaller one on every collection: 66 to 89% of the
+MongoDB Search index. Each node searches a memory-mapped copy of it, the node cache, and that copy
+is the larger one: the MongoDB Search index is 60 to 91% of it.
 
 ## What was built: the functions, one by one
 
@@ -313,20 +352,23 @@ vfts_cli terms <catalog>/vfts enron stem committee
 
 ## Where MongoDB wins
 
-- **Many small writes**: 4 to 8 times the documents per second, 1.8 to 2.9 ms against 14 to 16 ms
-  per document with one client.
+- **A sustained stream of single-document writes**: 4 to 8 times the documents per second, and one
+  write acknowledged sooner (1.8 to 2.9 ms against 14 to 16 ms, both well under a tenth of a
+  second). The new document is still found 32 times sooner in vfts.
 - **A small partial update**: changing a field of 5,174 Enron documents, 0.24 s against 0.33 s.
 - **Reads of long documents through the search statement**: 243,648 against 102,569 per second on
   the Hebrew Wikipedia; vfts needs its direct path to win there.
-- **Index build and size**: MongoDB Search builds its index 1.2 to 3 times faster (MS MARCO 115 s
-  against 342 s) and keeps it smaller; vfts's document store is the text again, uncompressed.
+- **The full index build and the copy on each node**: with vfts's optional merge into one segment,
+  MongoDB Search completes the build 1.25 to 3 times sooner (MS MARCO 115 s against 342 s), and it
+  is searchable sooner on MS MARCO and Hebrew Wikipedia; the index each node searches is smaller
+  than vfts's node cache. vfts's optional document store is the text again, uncompressed.
 - **Simplicity of one product for documents**: a document is stored, read, changed and searched in
   one API, with no index to refresh, no store to keep current, and no second front end.
 
 ## Choosing
 
-If the application writes many single documents and reads them back by id, MongoDB is built for
-it, and its search is good enough for many uses. If the work is search (ranked, with phrases and
+If the application writes a sustained stream of single documents and reads each one back by id
+at once, MongoDB is built for it, and its search is good enough for many uses. If the work is search (ranked, with phrases and
 proximity, filters and facets over all matches), or the text has to meet the rest of the data in
 SQL, Vertica with vfts answers several times faster, finds new rows sooner, and, with the document
 store, reads documents by id faster than MongoDB. Both return the same documents for the same

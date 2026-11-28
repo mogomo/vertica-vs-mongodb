@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" role="img" aria-label="vfts against MongoDB at a glance">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="477" viewBox="0 0 1000 477" role="img" aria-label="vfts against MongoDB at a glance">
 <style>.bg{fill:#fcfcfb}.tile{fill:#f2f1ee}.t1{fill:#0b0b0b}.t2{fill:#52514e}.ax{stroke:#bdbcb7}.v{fill:#2a78d6}.m{fill:#c2416b}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.tile{fill:#262624}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.ax{stroke:#55544f}.v{fill:#3987e5}.m{fill:#e0628b}}text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
-<rect class="bg" width="1000" height="460" rx="8"/>
+<rect class="bg" width="1000" height="477" rx="8"/>
 <text class="t1" x="24" y="38" font-size="20" font-weight="700">Vertica with vfts against MongoDB, on MongoDB's home ground</text>
 <text class="t2" x="24" y="60" font-size="13">One machine, the same documents and queries, the same native clients; every number is a recorded run (results/).</text>
 <rect class="tile" x="24.0" y="80" width="226.0" height="112" rx="6"/>
@@ -41,6 +41,7 @@
 <text class="t2" x="897.9999999999999" y="380" font-size="12">4.85x</text>
 <line class="ax" x1="318.4325986673501" y1="230" x2="318.4325986673501" y2="392" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text class="t2" x="318.4325986673501" y="408" font-size="11" text-anchor="middle">1.0x = MongoDB Search</text>
-<text class="t2" x="24" y="420" font-size="12">Where MongoDB wins: single-document writes (4-8x the documents per second of vfts with 4 sessions),</text>
-<text class="t2" x="24" y="437" font-size="12">building its search index (1.2-3x faster) and its size, moving 1% of Enron to another custodian (0.24 s vs 0.33 s).</text>
+<text class="t2" x="24" y="420" font-size="12">Where MongoDB wins: sustained single-document writes (4-8x the inserts per second), a full index build</text>
+<text class="t2" x="24" y="437" font-size="12">with vfts's merge into one segment (1.25-3x), a smaller copy on each search node. vfts stores the smaller index (66-89% of MongoDB Search's)</text>
+<text class="t2" x="24" y="454" font-size="12">and is searchable sooner on 3 of 5 collections.</text>
 </svg>

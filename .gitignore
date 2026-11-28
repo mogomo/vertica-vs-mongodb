@@ -8,3 +8,6 @@ out/
 VIDEO/manim/media/
 VIDEO/manim/__pycache__/
 *.mp4
+VIDEO/manim/output/
+~$*
+VIDEO/manim/local.env
