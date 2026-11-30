@@ -13,7 +13,7 @@ def build(f, tk):
     dirs = VGroup(chip("bench/", VFTS, 16), chip("results/", VFTS, 16), chip("results/charts/", VFTS, 16)
                   ).arrange(RIGHT, buff=0.25).next_to(url, DOWN, buff=0.35, aligned_edge=LEFT)
     f.play(LaggedStart(*[FadeIn(d, shift=UP * 0.1) for d in dirs], lag_ratio=0.2), run_time=0.6)
-    f.at(tk, "together with V-F-T-S version zero point eight")
+    f.at(tk, "together with VFTS version zero point eight")
     v = VGroup(pill("vfts 0.8", TEAL, size=11), body(VFTS_REPO, size=20, color=GRAY_TEXT)).arrange(RIGHT, buff=0.25)
     v.next_to(dirs, DOWN, buff=0.35, aligned_edge=LEFT)
     f.play(FadeIn(v, shift=RIGHT * 0.1), run_time=0.5)

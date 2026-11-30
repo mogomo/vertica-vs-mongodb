@@ -105,7 +105,7 @@ def build(f, tk):
     f.head(["Less memory ", ("than the index.", VFTS)], sub="the same memory for both: a share of the larger index, the rest on disk")
     clock, T, g, live = dashboard(f, "enron", "Enron, 517,401 emails", 8000, [(0, "0"), (2000, "2,000"), (4000, "4,000"), (6000, "6,000"), (8000, "8,000")])
     f.at(tk, "In this test")
-    f.play(clock.animate.set_value(T), run_time=max(4.0, f.cue(tk, "where V-F-T-S read almost nothing", end=True) - f.now()), rate_func=linear)
+    f.play(clock.animate.set_value(T), run_time=max(4.0, f.cue(tk, "where VFTS read almost nothing", end=True) - f.now()), rate_func=linear)
 
     f.at(tk, "On the nine-million-passage collection", early=0.3)
     f.play(FadeOut(VGroup(g, live)), run_time=0.4)

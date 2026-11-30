@@ -65,7 +65,7 @@ SCENES = [
       "aggregations across billions of rows, spread over many nodes. It is also extensible at the engine "
       "level. User-defined extensions, written in C++, run inside the database process, in parallel on every "
       "node, under the same security model.",
-      "V-F-T-S is such an extension. It adds full-text search to Vertica: BM25 ranking, phrases, proximity, "
+      "VFTS is such an extension. It adds full-text search to Vertica: BM25 ranking, phrases, proximity, "
       "prefixes and fuzzy matching, queried from SQL or over HTTP."]),
 
     ("3", "Why this comparison", "voice_03.mp3",
@@ -73,7 +73,7 @@ SCENES = [
      "Beat 2: \"Next: MongoDB.\": the search-engine cards fade, the MongoDB card slides in with a pill \"COMMUNITY EDITION\". "
      "Beat 3: \"The workloads MongoDB is chosen for.\": five cards fill a row: search · search with documents · lookup by key · filters and facets · writes and freshness. "
      "Beat 4: \"Test setup.\": a compact card: one machine, one system at a time · Enron 517,401 · PubMed 932,746 · MS MARCO 8,841,823 · Wikipedia Hebrew and Arabic 300,000 each · the same queries · a native client each · 3 rounds; then MRR@10 vfts 0.1815, MongoDB Search 0.1812",
-     ["V-F-T-S has been benchmarked before, against Elasticsearch and OpenSearch, on the same hardware and data. "
+     ["VFTS has been benchmarked before, against Elasticsearch and OpenSearch, on the same hardware and data. "
       "It returned the same results, and handled more queries per second on all five test collections, by "
       "ten percent to a factor of two. With MongoDB Search now in the Community Edition, MongoDB was the next "
       "comparison, and a demanding one, because the tests here are the workloads MongoDB is chosen for: "
@@ -89,12 +89,12 @@ SCENES = [
      "Beat 3: \"Mean latency, one client.\": vfts 0.58 to 2.95 ms, MongoDB Search 3.40 to 9.33 ms. "
      "Beat 4: \"Why: where the query runs.\": two paths: mongod → gRPC → mongot → mongod (longer, rose), and the query inside the Vertica process (short, blue). "
      "Beat 5: \"MongoDB $text\" in grey: \"14 of 40 Enron queries expressible\", \"0.8 to 2.8 s per query\"",
-     ["With thirty-two concurrent clients, V-F-T-S handled between two point seven and four point nine times as "
+     ["With thirty-two concurrent clients, VFTS handled between two point seven and four point nine times as "
       "many queries per second as MongoDB Search across the five collections. On Hebrew Wikipedia, that is "
       "about twenty thousand against four and a half thousand. With a single client, mean latency was under "
-      "three milliseconds for V-F-T-S, and between three and nine for MongoDB Search.",
+      "three milliseconds for VFTS, and between three and nine for MongoDB Search.",
       "The main reason is architectural. MongoDB Search uses the same Lucene library as Elasticsearch, but each "
-      "query passes from the database to the search process and back. V-F-T-S evaluates the query inside the "
+      "query passes from the database to the search process and back. VFTS evaluates the query inside the "
       "database process. MongoDB's older built-in text index is not a practical alternative for this "
       "workload: it can express only a third to two thirds of the test queries, and takes up to three "
       "seconds per query."]),
@@ -104,9 +104,9 @@ SCENES = [
      "Beat 2: \"vfts 0.6: a document store.\": texts slide into one strip in id order, marked memory-mapped, copied to every node card. "
      "Beat 3: the fetch chart (results/charts/fetch.svg), then speed rows MS MARCO: vfts 3,494, MongoDB 682 per second; amber \"1.6 to 5.1×\"",
      ["A typical search page returns the matching documents, not only their identifiers. MongoDB does this in a "
-      "single aggregation pipeline. For this comparison, V-F-T-S version zero point six adds a document store: "
+      "single aggregation pipeline. For this comparison, VFTS version zero point six adds a document store: "
       "the text of every document, in identifier order, memory-mapped on each node.",
-      "Returning the top ten results with their documents, V-F-T-S was one point six to five times faster than "
+      "Returning the top ten results with their documents, VFTS was one point six to five times faster than "
       "MongoDB. On the nine-million-passage collection, that is about three and a half thousand requests per "
       "second, against fewer than seven hundred."]),
 
@@ -118,9 +118,9 @@ SCENES = [
      ["Reading a single document by its key is MongoDB's core operation, and it performs it well: about a "
       "quarter of a million reads per second, at twenty-five microseconds each. This is not a natural workload "
       "for a column store. Through SQL, a single-row lookup in Vertica takes five to eighteen milliseconds.",
-      "V-F-T-S addresses this with a direct path. Its HTTP front end reads the document store itself, as of its "
+      "VFTS addresses this with a direct path. Its HTTP front end reads the document store itself, as of its "
       "last refresh, and only while the user's own Vertica session is open, which keeps Vertica's authorization in place. On that "
-      "path, V-F-T-S served between three quarters of a million and one and a quarter million reads per "
+      "path, VFTS served between three quarters of a million and one and a quarter million reads per "
       "second, at eleven to seventeen microseconds each: three to almost five times MongoDB's throughput."]),
 
     ("7", "Filters and facets", "voice_07.mp3",
@@ -132,15 +132,15 @@ SCENES = [
       "custodian, as in a legal review. In Vertica the attribute is a column, and attaching it to the index "
       "took half a second on the email collection. MongoDB rewrote and reindexed every document, which took "
       "twenty-seven seconds.",
-      "Restricting the top ten to custodians on legal hold was four times faster in V-F-T-S. The largest "
+      "Restricting the top ten to custodians on legal hold was four times faster in VFTS. The largest "
       "difference was in faceting, counting all matches of a query per custodian: under one millisecond in "
-      "V-F-T-S on the nine-million-passage collection, against two hundred and eleven in MongoDB, a factor of "
+      "VFTS on the nine-million-passage collection, against two hundred and eleven in MongoDB, a factor of "
       "forty-eight."]),
 
     ("8", "Freshness", "voice_08.mp3",
      "Chapter label \"08 | FRESHNESS\". Beat 1: headline \"From write to searchable.\": a new document card enters both systems; stopwatches start. "
      "Beat 2: rows (median, shorter is better): vfts 25 ms, MongoDB Search 801 ms, MongoDB $text 3 ms (grey); the MongoDB Search path shows the change stream to mongot",
-     ["Freshness measures the delay between writing a document and finding it in search results. V-F-T-S "
+     ["Freshness measures the delay between writing a document and finding it in search results. VFTS "
       "searches committed rows directly, so a new document was found twenty-five milliseconds after the write "
       "began. MongoDB Search indexes asynchronously, from the change stream, and the delay was about eight "
       "hundred milliseconds. MongoDB's built-in text index is updated within the write, and was faster still, "
@@ -157,14 +157,14 @@ SCENES = [
      "of the memory, Enron: vfts 7,242 · MongoDB Search 72 per second\", amber \"101×\"",
      ["Real servers do not always hold the whole index in memory. In this test, each system served thirty-two "
       "clients while its memory was taken away, step by step, down to a tenth of the larger index, with the rest "
-      "on disk. V-F-T-S version zero point seven reads only the pages a search touches.",
-      "On the email collection, V-F-T-S kept about six thousand searches per second all the way down. MongoDB "
+      "on disk. Since version zero point seven, VFTS reads only the pages a search touches.",
+      "On the email collection, VFTS kept about six thousand searches per second all the way down. MongoDB "
       "Search held about two and a half thousand until the last step, and then fell to four per second, reading "
-      "one and a half gigabytes per second from disk, where V-F-T-S read almost nothing. On the "
-      "nine-million-passage collection, at a tenth of the memory, V-F-T-S still served seven hundred per second, "
+      "one and a half gigabytes per second from disk, where VFTS read almost nothing. On the "
+      "nine-million-passage collection, at a tenth of the memory, VFTS still served seven hundred per second, "
       "and MongoDB Search forty.",
       "Started cold, with a quarter of the memory, the difference was larger still: more than seven thousand "
-      "searches per second for V-F-T-S, and seventy-two for MongoDB Search."]),
+      "searches per second for VFTS, and seventy-two for MongoDB Search."]),
 
     ("10", "Writes, build and size", "voice_10.mp3",
      "Chapter label \"10 | WRITES, BUILD AND SIZE\". Beat 1: a live dashboard replayed from the recorded run (private/story/scene_data/"
@@ -176,18 +176,18 @@ SCENES = [
      "Beat 3: \"Batches.\": the chart results/charts/writes_080.svg (100 and 1,000 per request), factors 2.4×, 3.6×, 1.0×, 2.5×. "
      "Beat 4: \"Stored index: vfts is smaller.\": per collection vfts index tables, MongoDB Search index (badges 66 to 89%), then the vfts node cache. "
      "Beat 5: \"Index build: vfts searchable sooner on 3 of 5.\": MongoDB Search ready, vfts searchable (badges), then vfts with the merge into one segment",
-     ["With its new journal, V-F-T-S version zero point eight acknowledges a write once it is safely on disk, as "
+     ["With its new journal, VFTS version zero point eight acknowledges a write once it is safely on disk, as "
       "MongoDB does, and copies the documents into Vertica behind it. Here, thirty-two clients sent a hundred "
-      "thousand new emails, one per request. MongoDB took fourteen seconds. V-F-T-S acknowledged them in four "
+      "thousand new emails, one per request. MongoDB took fourteen seconds. VFTS acknowledged them in four "
       "and a half, and all of them were searchable after five.",
-      "Across the benchmark, with one document per request, V-F-T-S put two point six to three point seven times "
+      "Across the benchmark, with one document per request, VFTS put two point six to three point seven times "
       "as many documents per second into the table, and answered a single write in about half a millisecond. "
       "In batches of a hundred or a thousand, it wrote two point four to three point six times as many on the "
-      "emails. On the short web passages, the two were level with a hundred per request, and V-F-T-S was two and "
+      "emails. On the short web passages, the two were level with a hundred per request, and VFTS was two and "
       "a half times faster with a thousand.",
-      "The index V-F-T-S stores in the database was the smaller one on every collection, at sixty-six to "
+      "The index VFTS stores in the database was the smaller one on every collection, at sixty-six to "
       "eighty-nine percent of the size of MongoDB Search's index. MongoDB Search keeps the smaller copy on each "
-      "search node. V-F-T-S made its index searchable sooner on three of the five collections; including the "
+      "search node. VFTS made its index searchable sooner on three of the five collections; including the "
       "merge into one segment, MongoDB Search completed the full build sooner."]),
 
     ("11", "What vfts added", "voice_11.mp3",
@@ -196,7 +196,7 @@ SCENES = [
      "0.7: less memory (nothing to set) · split_nodes · vfts_broker --split; "
      "0.8: POST /notes/_bulk · vfts_broker --journal /var/lib/vfts_journal. "
      "Grey line: \"each documented with syntax and a complete example\"",
-     ["Three versions of V-F-T-S came out of this comparison. Version zero point six added a document store, "
+     ["Three versions of VFTS came out of this comparison. Version zero point six added a document store, "
       "with three ways of serving documents, and HTTP writes. Version zero point seven made a node need in "
       "memory only the part of the index its searches touch, and can split an index across the nodes of a "
       "cluster. Version zero point eight added writes in batches, and a journal that acknowledges a write as "
@@ -210,7 +210,7 @@ SCENES = [
      "Beat 2: \"MongoDB / vfts\": two rose tiles: full index build 1.25 to 3.0× · search copy per node smaller. "
      "Beat 3: a card \"Minimum numbers for Vertica\": one machine, one node · more nodes, compute-only nodes, more memory: more capacity · "
      "Vertica 26.4 improvements not included. Beat 4: headline \"The right choice depends on the workload.\"",
-     ["In summary: on read and search workloads, Vertica with V-F-T-S was faster than MongoDB in nearly every "
+     ["In summary: on read and search workloads, Vertica with VFTS was faster than MongoDB in nearly every "
       "test, typically by a factor of three to five, and by much more on faceting and on adding attributes, while "
       "returning the same search results. It made new documents searchable thirty-two times sooner, stored the "
       "smaller index, and was many times faster with a tenth of the memory. With version zero point eight it also "
@@ -224,7 +224,7 @@ SCENES = [
      "Chapter label \"13 | REPRODUCE\". github.com/mogomo/vertica-vs-mongodb large, with a QR code, and github.com/mogomo/vfts under it; the repository page scrolls past (README, results/charts); bench/vertica/run_vfts.sh and bench/mongo/run_throughput.sh typed in a terminal card. "
      "Last screen: \"Same data. Same queries. Measured.\" with the VERTICA wordmark under it",
      ["All scripts, raw results and charts are published on GitHub, in the repository vertica vs mongodb, "
-      "together with V-F-T-S version zero point eight, so every number in this video can be reproduced on your "
+      "together with VFTS version zero point eight, so every number in this video can be reproduced on your "
       "own hardware. We recommend doing exactly that before choosing."]),
 ]
 

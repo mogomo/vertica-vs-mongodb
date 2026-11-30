@@ -62,7 +62,7 @@ HE = [
     "באוסף של תשעה מיליון הקטעים,",
     "מדובר בכשלושת אלפים וחמש מאות בקשות לשנייה,",
     "לעומת פחות משבע מאות.",
-    # 06 Lookup by key (the take says: "V-F-T-S, as Vertica's full text search UDx extension, addresses this")
+    # 06 Lookup by key (the take says: "VFTS, as Vertica's full text search UDx extension, addresses this")
     "קריאת מסמך יחיד לפי המפתח שלו היא פעולת הליבה של מונגו־די־בי,",
     "והוא מבצע אותה היטב: כרבע מיליון קריאות לשנייה,",
     "בעשרים וחמש מיליוניות שנייה לכל אחת.",

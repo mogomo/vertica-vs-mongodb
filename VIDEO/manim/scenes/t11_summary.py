@@ -36,7 +36,7 @@ def build(f, tk):
             ("Writes (vfts 0.8)", f"{min(w):.1f}–{max(w):.1f}×", "documents per second")]
     tiles = VGroup(*[tile(t, v, VFTS, w=2.6, h=1.25, sub=s) for t, v, s in blue]).arrange_in_grid(rows=2, cols=5, buff=(0.18, 0.22))
     tiles.move_to([0, 0.45, 0])
-    f.at(tk, "Vertica with V-F-T-S was faster than MongoDB")
+    f.at(tk, "Vertica with VFTS was faster than MongoDB")
     f.play(LaggedStart(*[FadeIn(t, scale=1.08) for t in tiles[:6]], lag_ratio=0.12), run_time=1.2, rate_func=EASE_OUT)
     f.at(tk, "typically by a factor of three to five")
     f.play(*[Indicate(t[1][1], color=AMBER, scale_factor=1.12) for t in tiles[:3]], run_time=0.7)

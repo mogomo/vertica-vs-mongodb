@@ -27,7 +27,7 @@ FONT = "Calibri"
 DARK = RGBColor(0x1F, 0x1E, 0x1B)
 GREY = RGBColor(0x5F, 0x5E, 0x5A)
 RULE = "C9C8C4"
-SAY = "Say V-F-T-S as four letters and UDx as \"U-D-X\". Numbers as written in the text."
+SAY = "Say VFTS as four letters and UDx as \"U-D-X\". Numbers as written in the text."
 
 
 def words(text):

@@ -39,7 +39,7 @@ def build(f, tk):
     lat = Grouped([("vfts", VFTS), ("mongo", MONGO)], MS1, lambda v: f"{v:.2f} ms",
                   factor=lambda s: (fx(MS1["mongo"][s] / MS1["vfts"][s]), AMBER), top=1.3, width=6.2)
     f.play(LaggedStart(*[lat.show(s, badge=False, run_time=0.5) for s in SETS], lag_ratio=0.2), run_time=1.6)
-    f.at(tk, "under three milliseconds for V-F-T-S")
+    f.at(tk, "under three milliseconds for VFTS")
     f.play(*[Indicate(lat.groups[s].bars[0].text, color=VFTS, scale_factor=1.12) for s in SETS], run_time=0.6)
     f.at(tk, "between three and nine for MongoDB Search")
     f.play(*[Indicate(lat.groups[s].bars[1].text, color=MONGO, scale_factor=1.12) for s in SETS], run_time=0.6)

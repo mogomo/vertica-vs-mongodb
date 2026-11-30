@@ -134,7 +134,7 @@ def build(f, tk):
     f.play(FadeIn(bars[3][3], scale=1.3), run_time=0.35)
 
     # ---- the stored index: vfts smaller; the per-node copy ----
-    f.at(tk, "The index V-F-T-S stores in the database", early=0.3)
+    f.at(tk, "The index VFTS stores in the database", early=0.3)
     f.clear_stage(run_time=0.4)
     f.head(["Stored index: ", ("vfts is smaller.", VFTS)], sub="MB on disk · shorter is smaller")
 
@@ -156,7 +156,7 @@ def build(f, tk):
     f.sub(f"the copy on each search node: the MongoDB Search index is {100 * min(c):.0f} to {100 * max(c):.0f}% of the vfts node cache")
 
     # ---- the index build: searchable sooner on 3 of 5; the full build with the merge ----
-    f.at(tk, "V-F-T-S made its index searchable sooner", early=0.3)
+    f.at(tk, "VFTS made its index searchable sooner", early=0.3)
     f.clear_stage(run_time=0.4)
     nv = sum(BUILD_SEARCHABLE[s] < BUILD["mongo"][s] for s in SETS)
     f.head(["Index build: ", (f"vfts searchable sooner on {nv} of {len(SETS)}.", VFTS)],
