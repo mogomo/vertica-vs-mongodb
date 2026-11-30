@@ -13,6 +13,8 @@
 - Elasticsearch 9.5.6 and OpenSearch 3.10.0 are in the comparison with the numbers published by
   the vfts benchmark (same machine, data, queries and client method); vfts was measured again
   today to show that the machine is the same ([Calibration](#calibration)).
+- **The film:** [Vertica vs MongoDB, measured on MongoDB's home ground](https://youtu.be/Lv3AKPIk7HI)
+  on YouTube (11 minutes, Hebrew subtitles); its sources are in [VIDEO/](VIDEO/).
 
 ![At a glance](results/charts/glance.svg)
 
