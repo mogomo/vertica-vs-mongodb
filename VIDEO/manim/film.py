@@ -63,7 +63,7 @@ _sfw.av = _AV()
 
 MODULES = {"01": "t01_mongodb", "02": "t02_vertica", "03": "t03_comparison", "04": "t04_search",
            "05": "t05_fetch", "06": "t06_get", "07": "t07_facets", "08": "t08_fresh",
-           "09": "t09_mongo", "10": "t10_added", "11": "t11_summary", "12": "t12_github"}
+           "09": "t09_memory", "10": "t09_mongo", "11": "t10_added", "12": "t11_summary", "13": "t12_github"}
 
 # parts rendered in parallel (render.sh); cut where the stage is empty after a take
 PARTS = [["01"], ["02"], ["03"], ["04"], ["05"], ["06"], ["07"], ["08"], ["09"], ["10"], ["11", "12"]]

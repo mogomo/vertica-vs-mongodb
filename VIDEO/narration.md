@@ -1,8 +1,8 @@
 # Vertica vs MongoDB: Search, Documents and Writes, Measured on MongoDB's Home Ground
 
-Version 3.2, 28 November 2026. Generated from `narration_src/script_content.py` by `narration_src/build_docx.py`; edit the words there. One recording per scene (`AUDIO/voice_NN.mp3`). Say V-F-T-S as four letters and UDx as "U-D-X". Numbers as written in the text.
+Version 4.0, 30 November 2026. Generated from `narration_src/script_content.py` by `narration_src/build_docx.py`; edit the words there. One recording per scene (`AUDIO/voice_NN.mp3`). Say V-F-T-S as four letters and UDx as "U-D-X". Numbers as written in the text.
 
-12 scenes, 1,211 words, about 8:39 of speech, the film about 9:20.
+13 scenes, 1,459 words, about 10:25 of speech, the film about 11:08.
 
 **Opening (not spoken):** Not spoken. The Rocket Software mark (the opening bumper, about 3 s), then a cold open with music only (about 12 s): two cards side by side, MongoDB (rose) and Vertica (blue); between them five test cards light in turn: search · search with documents · lookup by key · filters and facets · writes and freshness. Title: "Vertica vs MongoDB", under it "Measured on MongoDB's home ground" in grey.
 
@@ -70,33 +70,45 @@ Restricting the top ten to custodians on legal hold was four times faster in V-F
 
 Freshness measures the delay between writing a document and finding it in search results. V-F-T-S searches committed rows directly, so a new document was found twenty-five milliseconds after the write began. MongoDB Search indexes asynchronously, from the change stream, and the delay was about eight hundred milliseconds. MongoDB's built-in text index is updated within the write, and was faster still, at three milliseconds, with the query limits noted earlier.
 
-## 09 - Writes, build and size
+## 09 - Less memory than the index
 
-**On screen:** Chapter label "09 | WRITES, BUILD AND SIZE". Beat 1: headline "A new document: found 32× sooner.": two cards, Enron: searchable (median) vfts 25 ms, MongoDB Search 801 ms, vfts lit, amber "32×"; acknowledged (one client) MongoDB 1.8 ms, vfts 13.9 ms, grey "both under 0.1 s: instant for a person". Beat 2: "Sustained single-document writes: MongoDB accepts more.": rows MongoDB 5,566 to 10,719, vfts 1,259 to 1,296 per second; amber "4.4× to 8.3×"; single documents into MongoDB, one batch per commit into Vertica, pill "designed to load in batches"; line "a high-rate stream of single documents: batch it into Vertica". Beat 3: "Stored index: vfts is smaller.": per collection vfts index tables, MongoDB Search index (badges 66 to 89%), then the vfts node cache. Beat 4: "Index build: vfts searchable sooner on 3 of 5.": MongoDB Search ready, vfts searchable (badges), then vfts with the merge into one segment. Beat 5: "The document store: optional.": two cards: reads by key, vfts direct 3.1 to 4.8× MongoDB · disk, Enron: vfts document store 925 MB, MongoDB collection 373 MB.
+**On screen:** Chapter label "09 | LESS MEMORY". A live dashboard replayed from the recorded runs (private/story/scene_data/squeeze; every point from a trace), in the layout of the compute-nodes demo: at the left one chart, searches per second over the test clock, a line per system (vfts 0.7 blue, MongoDB Search rose), the memory steps as shaded bands with marks "no limit · 100% · 50% · 25% · 10%"; at the right: TEST CLOCK (mm:ss, sped up), MEMORY (the budget in MB, a box that shrinks at each step), SEARCHES PER SECOND (a counter per system), READ FROM DISK (MB/s per system). Enron first (the MongoDB line falls to 4 at the 10% mark), then MS MARCO (vfts 704, MongoDB 40 at 10%). Caption: "memory taken away while it runs · 32 clients · each system alone". Last beat: a card "Started cold, a quarter of the memory, Enron: vfts 7,242 · MongoDB Search 72 per second", amber "101×".
 
-From the start of a write until a search finds the new document, V-F-T-S took twenty-five milliseconds, and MongoDB Search eight hundred: thirty-two times longer. MongoDB acknowledges the write itself sooner, in about two milliseconds against fourteen; both are instant for a person. Under sustained load, with one document per request, MongoDB accepted four to eight times as many inserts per second. Vertica is designed to load in batches, so a high-rate stream of single documents is best batched on its way into Vertica.
+Real servers do not always hold the whole index in memory. In this test, each system served thirty-two clients while its memory was taken away, step by step, down to a tenth of the larger index, with the rest on disk. V-F-T-S version zero point seven reads only the pages a search touches.
+
+On the email collection, V-F-T-S kept about six thousand searches per second all the way down. MongoDB Search held about two and a half thousand until the last step, and then fell to four per second, reading one and a half gigabytes per second from disk, where V-F-T-S read almost nothing. On the nine-million-passage collection, at a tenth of the memory, V-F-T-S still served seven hundred per second, and MongoDB Search forty.
+
+Started cold, with a quarter of the memory, the difference was larger still: more than seven thousand searches per second for V-F-T-S, and seventy-two for MongoDB Search.
+
+## 10 - Writes, build and size
+
+**On screen:** Chapter label "10 | WRITES, BUILD AND SIZE". Beat 1: a live dashboard replayed from the recorded run (private/story/scene_data/scene_writes; every point from the trace): headline "100,000 new emails, one per request, 32 clients."; at the left one chart, documents over the test clock: MongoDB acknowledged (rose), vfts acknowledged (blue), vfts in the table (teal); at the right TEST CLOCK, ACKNOWLEDGED (a counter per system), IN THE TABLE (vfts), and a mark when each system is done: vfts 4.5 s (in the table 5.0 s), MongoDB 14.0 s. Beat 2: "One document per request, the benchmark.": rows Enron and MS MARCO, MongoDB 7,243 and 5,849, vfts --journal 18,904 and 21,575 into the table per second; amber "2.6× and 3.7×"; grey "one write: 0.5 ms vs 1.1 to 1.5 ms". Beat 3: "Batches.": the chart results/charts/writes_080.svg (100 and 1,000 per request), factors 2.4×, 3.6×, 1.0×, 2.5×. Beat 4: "Stored index: vfts is smaller.": per collection vfts index tables, MongoDB Search index (badges 66 to 89%), then the vfts node cache. Beat 5: "Index build: vfts searchable sooner on 3 of 5.": MongoDB Search ready, vfts searchable (badges), then vfts with the merge into one segment.
+
+With its new journal, V-F-T-S version zero point eight acknowledges a write once it is safely on disk, as MongoDB does, and copies the documents into Vertica behind it. Here, thirty-two clients sent a hundred thousand new emails, one per request. MongoDB took fourteen seconds. V-F-T-S acknowledged them in four and a half, and all of them were searchable after five.
+
+Across the benchmark, with one document per request, V-F-T-S put two point six to three point seven times as many documents per second into the table, and answered a single write in about half a millisecond. In batches of a hundred or a thousand, it wrote two point four to three point six times as many on the emails. On the short web passages, the two were level with a hundred per request, and V-F-T-S was two and a half times faster with a thousand.
 
 The index V-F-T-S stores in the database was the smaller one on every collection, at sixty-six to eighty-nine percent of the size of MongoDB Search's index. MongoDB Search keeps the smaller copy on each search node. V-F-T-S made its index searchable sooner on three of the five collections; including the merge into one segment, MongoDB Search completed the full build sooner.
 
-The document store is optional. It is what makes V-F-T-S reads by key three to almost five times faster than MongoDB, at the cost of a copy of the text on disk.
+## 11 - What vfts added
 
-## 10 - What vfts added
+**On screen:** Chapter label "11 | WHAT VFTS ADDED". Three columns appear one by one, each with a version pill and code cards: 0.6: CALL vfts.refresh_docs('notes'); · --docs store | direct | input · POST /notes/_doc · vfts_cli terms ... indemn*; 0.7: less memory (nothing to set) · split_nodes · vfts_broker --split; 0.8: POST /notes/_bulk · vfts_broker --journal /var/lib/vfts_journal. Grey line: "each documented with syntax and a complete example".
 
-**On screen:** Chapter label "10 | VFTS 0.6". Four cards appear one by one, each with one line in a code card: document store: CALL vfts.refresh_docs('notes'); · serving documents: --docs store | direct | input · writes: POST /notes/_doc, group commit · terms: vfts_cli terms ... indemn*. Grey line: "each documented with syntax and a complete example".
+Three versions of V-F-T-S came out of this comparison. Version zero point six added a document store, with three ways of serving documents, and HTTP writes. Version zero point seven made a node need in memory only the part of the index its searches touch, and can split an index across the nodes of a cluster. Version zero point eight added writes in batches, and a journal that acknowledges a write as soon as it is safely on disk. Each is documented in the repository with its syntax and a complete example.
 
-V-F-T-S version zero point six added four components for this comparison. A document store, created with a single procedure call, refresh docs. Three ways of serving documents: from the store through the search session, directly from the HTTP front end, or from the table itself, which applies row access policies. HTTP writes with group commit. And a command-line tool that lists the terms a pattern or stem expands to, which was used to give both systems identical query expansions. Each is documented in the repository with its syntax and a complete example.
+## 12 - Summary
 
-## 11 - Summary
+**On screen:** Chapter label "12 | SUMMARY". Beat 1: headline "Read, search and write: Vertica with vfts.": ten blue tiles stamp in: search 2.7 to 4.9× · with documents 1.6 to 5.1× · lookup by key 3.1 to 4.8× · filter 4.2× · facet 48× · add an attribute 54× · freshness 32× · stored index smaller (66 to 89%) · a tenth of the memory 21× · writes 1.0 to 3.7×; grey line: same search results, MRR@10. Beat 2: "MongoDB / vfts": two rose tiles: full index build 1.25 to 3.0× · search copy per node smaller. Beat 3: a card "Minimum numbers for Vertica": one machine, one node · more nodes, compute-only nodes, more memory: more capacity · Vertica 26.4 improvements not included. Beat 4: headline "The right choice depends on the workload.".
 
-**On screen:** Chapter label "11 | SUMMARY". Beat 1: headline "Read and search: Vertica with vfts.": eight blue tiles stamp in: search 2.7 to 4.9× · with documents 1.6 to 5.1× · lookup by key 3.1 to 4.8× · filter 4.2× · facet 48× · add an attribute 54× · freshness 32× · stored index smaller (66 to 89%); grey line: same search results, MRR@10. Beat 2: "MongoDB / vfts": three rose tiles: single-document writes 4.4 to 8.3× · full index build 1.25 to 3.0× · search copy per node smaller. Beat 3: headline "The right choice depends on the workload.".
+In summary: on read and search workloads, Vertica with V-F-T-S was faster than MongoDB in nearly every test, typically by a factor of three to five, and by much more on faceting and on adding attributes, while returning the same search results. It made new documents searchable thirty-two times sooner, stored the smaller index, and was many times faster with a tenth of the memory. With version zero point eight it also wrote new documents faster than MongoDB, or as fast, in every write test. MongoDB completes a full index build sooner, and keeps the smaller copy of the index on each search node.
 
-In summary: on read and search workloads, Vertica with V-F-T-S was faster than MongoDB in nearly every test, typically by a factor of three to five, and by much more on faceting and on adding attributes, while returning the same search results. It also made new documents searchable thirty-two times sooner, and stored the smaller index. MongoDB remains the stronger choice for high rates of single-document writes, and it completes a full index build sooner. As always, the right choice depends on the workload.
+These are minimum numbers for Vertica: one machine, one node. More nodes, including Vertica's new compute-only nodes, and more memory add capacity for sure, and Vertica twenty-six point four adds performance improvements that are not included here. As always, the right choice depends on the workload.
 
-## 12 - Reproducing the results
+## 13 - Reproducing the results
 
-**On screen:** Chapter label "12 | REPRODUCE". github.com/mogomo/vertica-vs-mongodb large, with a QR code, and github.com/mogomo/vfts under it; the repository page scrolls past (README, results/charts); bench/vertica/run_vfts.sh and bench/mongo/run_throughput.sh typed in a terminal card. Last screen: "Same data. Same queries. Measured." with the VERTICA wordmark under it.
+**On screen:** Chapter label "13 | REPRODUCE". github.com/mogomo/vertica-vs-mongodb large, with a QR code, and github.com/mogomo/vfts under it; the repository page scrolls past (README, results/charts); bench/vertica/run_vfts.sh and bench/mongo/run_throughput.sh typed in a terminal card. Last screen: "Same data. Same queries. Measured." with the VERTICA wordmark under it.
 
-All scripts, raw results and charts are published on GitHub, in the repository vertica vs mongodb, together with V-F-T-S version zero point six, so every number in this video can be reproduced on your own hardware. We recommend doing exactly that before choosing.
+All scripts, raw results and charts are published on GitHub, in the repository vertica vs mongodb, together with V-F-T-S version zero point eight, so every number in this video can be reproduced on your own hardware. We recommend doing exactly that before choosing.
 
 ---
 

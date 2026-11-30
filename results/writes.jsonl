@@ -1,0 +1,50 @@
+{"client": "mongoload", "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 4.413, "p50": 3.382, "p90": 7.712, "p99": 18.213, "max": 191.868}, "qps_best": 7243.2, "tag": "mongo_s1_enron_c32"}
+{"client": "mongoload", "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 1.522, "p50": 1.244, "p90": 2.279, "p99": 4.301, "max": 19.612}, "qps_best": 657.1, "tag": "mongo_s1_enron_c1"}
+{"client": "mongoload", "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 237.289, "p50": 207.414, "p90": 372.78, "p99": 712.626, "max": 969.432}, "qps_best": 134.4, "tag": "mongo_b100_enron_c32"}
+{"client": "mongoload", "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 55.637, "p50": 53.007, "p90": 72.819, "p99": 98.901, "max": 107.961}, "qps_best": 18.0, "tag": "mongo_b100_enron_c1"}
+{"client": "mongoload", "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 2759.077, "p50": 2593.278, "p90": 4058.772, "p99": 5723.193, "max": 6053.888}, "qps_best": 11.1, "tag": "mongo_b1000_enron_c32"}
+{"client": "mongoload", "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 522.068, "p50": 532.147, "p90": 581.451, "p99": 604.917, "max": 604.917}, "qps_best": 1.9, "tag": "mongo_b1000_enron_c1"}
+{"client": "mongoload", "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 5.468, "p50": 3.248, "p90": 11.396, "p99": 19.38, "max": 47.48}, "qps_best": 5848.9, "tag": "mongo_s1_msmarco_c32"}
+{"client": "mongoload", "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 1.117, "p50": 1.002, "p90": 1.727, "p99": 2.258, "max": 3.568}, "qps_best": 895.4, "tag": "mongo_s1_msmarco_c1"}
+{"client": "mongoload", "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 63.637, "p50": 58.121, "p90": 98.975, "p99": 148.119, "max": 236.356}, "qps_best": 498.7, "tag": "mongo_b100_msmarco_c32"}
+{"client": "mongoload", "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 21.04, "p50": 19.394, "p90": 28.37, "p99": 33.974, "max": 38.037}, "qps_best": 47.5, "tag": "mongo_b100_msmarco_c1"}
+{"client": "mongoload", "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 875.562, "p50": 801.79, "p90": 1360.878, "p99": 2123.952, "max": 2769.6}, "qps_best": 35.1, "tag": "mongo_b1000_msmarco_c32"}
+{"client": "mongoload", "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 209.123, "p50": 220.589, "p90": 238.063, "p99": 246.813, "max": 246.813}, "qps_best": 4.8, "tag": "mongo_b1000_msmarco_c1"}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 36.045, "p50": 35.29, "p90": 42.15, "p99": 52.173, "max": 100.089}, "qps_best": 887.2, "tag": "vfts_commit1_s1_enron_c32"}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 25.313, "p50": 24.135, "p90": 33.653, "p99": 44.877, "max": 50.797}, "qps_best": 1263.0, "tag": "vfts_commit4_s1_enron_c32"}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 12.319, "p50": 12.247, "p90": 14.097, "p99": 17.092, "max": 24.67}, "qps_best": 81.2, "tag": "vfts_commit1_s1_enron_c1"}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 1.363, "p50": 1.269, "p90": 1.557, "p99": 3.722, "max": 30.554}, "qps_best": 23425.5, "tag": "vfts_journal_s1_enron_c32"}
+{"test": "drain", "tag": "vfts_journal_s1_enron_c32", "documents": 20000, "in_table": 20000, "seconds_from_start": 1.058}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 0.575, "p50": 0.527, "p90": 0.617, "p99": 1.442, "max": 31.545}, "qps_best": 1739.1, "tag": "vfts_journal_s1_enron_c1"}
+{"test": "drain", "tag": "vfts_journal_s1_enron_c1", "documents": 2000, "in_table": 2000, "seconds_from_start": 1.325}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 100.377, "p50": 94.471, "p90": 132.584, "p99": 246.415, "max": 247.156}, "qps_best": 317.3, "tag": "vfts_bulk_b100_enron_c32"}
+{"client": "httpload", "port": 9301, "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 26.618, "p50": 26.256, "p90": 30.699, "p99": 34.649, "max": 63.561}, "qps_best": 37.6, "tag": "vfts_bulk_b100_enron_c1"}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 33.576, "p50": 12.09, "p90": 89.186, "p99": 204.461, "max": 209.614}, "qps_best": 951.5, "tag": "vfts_journal_b100_enron_c32"}
+{"test": "drain", "tag": "vfts_journal_b100_enron_c32", "documents": 200000, "in_table": 200000, "seconds_from_start": 6.422}
+{"client": "httpload", "port": 9301, "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 1.558, "p50": 1.39, "p90": 2.071, "p99": 3.136, "max": 33.969}, "qps_best": 641.7, "tag": "vfts_journal_b100_enron_c1"}
+{"test": "drain", "tag": "vfts_journal_b100_enron_c1", "documents": 50000, "in_table": 50000, "seconds_from_start": 1.699}
+{"client": "httpload", "port": 9301, "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 763.31, "p50": 807.972, "p90": 882.553, "p99": 1114.762, "max": 1115.994}, "qps_best": 40.0, "tag": "vfts_bulk_b1000_enron_c32"}
+{"client": "httpload", "port": 9301, "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 78.24, "p50": 78.88, "p90": 89.499, "p99": 122.986, "max": 122.986}, "qps_best": 12.8, "tag": "vfts_bulk_b1000_enron_c1"}
+{"client": "httpload", "port": 9301, "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 300.201, "p50": 155.846, "p90": 933.112, "p99": 1506.924, "max": 1742.583}, "qps_best": 82.2, "tag": "vfts_journal_b1000_enron_c32"}
+{"test": "drain", "tag": "vfts_journal_b1000_enron_c32", "documents": 200000, "in_table": 200000, "seconds_from_start": 7.307}
+{"client": "httpload", "port": 9301, "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 9.261, "p50": 8.664, "p90": 11.396, "p99": 40.66, "max": 40.66}, "qps_best": 107.9, "tag": "vfts_journal_b1000_enron_c1"}
+{"test": "drain", "tag": "vfts_journal_b1000_enron_c1", "documents": 50000, "in_table": 50000, "seconds_from_start": 1.992}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 30.31, "p50": 30.237, "p90": 33.859, "p99": 39.335, "max": 47.631}, "qps_best": 1054.6, "tag": "vfts_commit1_s1_msmarco_c32"}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 23.922, "p50": 22.919, "p90": 31.255, "p99": 37.379, "max": 49.416}, "qps_best": 1336.6, "tag": "vfts_commit4_s1_msmarco_c32"}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 12.312, "p50": 12.125, "p90": 14.373, "p99": 17.485, "max": 25.585}, "qps_best": 81.2, "tag": "vfts_commit1_s1_msmarco_c1"}
+{"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 1.175, "p50": 1.137, "p90": 1.266, "p99": 2.054, "max": 26.958}, "qps_best": 27171.2, "tag": "vfts_journal_s1_msmarco_c32"}
+{"test": "drain", "tag": "vfts_journal_s1_msmarco_c32", "documents": 20000, "in_table": 20000, "seconds_from_start": 0.927}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 1, "errors": 0, "client_ms": {"mean": 0.543, "p50": 0.509, "p90": 0.573, "p99": 1.047, "max": 23.603}, "qps_best": 1842.5, "tag": "vfts_journal_s1_msmarco_c1"}
+{"test": "drain", "tag": "vfts_journal_s1_msmarco_c1", "documents": 2000, "in_table": 2000, "seconds_from_start": 1.346}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 77.517, "p50": 90.25, "p90": 129.956, "p99": 159.703, "max": 160.303}, "qps_best": 412.2, "tag": "vfts_bulk_b100_msmarco_c32"}
+{"client": "httpload", "port": 9301, "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 17.187, "p50": 16.953, "p90": 19.241, "p99": 22.01, "max": 29.576}, "qps_best": 58.2, "tag": "vfts_bulk_b100_msmarco_c1"}
+{"client": "httpload", "port": 9301, "requests": 2001, "clients": 32, "errors": 0, "client_ms": {"mean": 3.743, "p50": 3.071, "p90": 3.839, "p99": 32.874, "max": 34.13}, "qps_best": 8470.0, "tag": "vfts_journal_b100_msmarco_c32"}
+{"test": "drain", "tag": "vfts_journal_b100_msmarco_c32", "documents": 200000, "in_table": 200000, "seconds_from_start": 3.923}
+{"client": "httpload", "port": 9301, "requests": 501, "clients": 1, "errors": 0, "client_ms": {"mean": 0.836, "p50": 0.756, "p90": 0.854, "p99": 1.746, "max": 29.174}, "qps_best": 1195.1, "tag": "vfts_journal_b100_msmarco_c1"}
+{"test": "drain", "tag": "vfts_journal_b100_msmarco_c1", "documents": 50000, "in_table": 50000, "seconds_from_start": 1.184}
+{"client": "httpload", "port": 9301, "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 341.353, "p50": 336.657, "p90": 403.144, "p99": 459.643, "max": 459.959}, "qps_best": 88.4, "tag": "vfts_bulk_b1000_msmarco_c32"}
+{"client": "httpload", "port": 9301, "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 53.76, "p50": 53.901, "p90": 58.144, "p99": 76.67, "max": 76.67}, "qps_best": 18.6, "tag": "vfts_bulk_b1000_msmarco_c1"}
+{"client": "httpload", "port": 9301, "requests": 201, "clients": 32, "errors": 0, "client_ms": {"mean": 28.466, "p50": 20.99, "p90": 71.204, "p99": 72.223, "max": 72.295}, "qps_best": 1085.1, "tag": "vfts_journal_b1000_msmarco_c32"}
+{"test": "drain", "tag": "vfts_journal_b1000_msmarco_c32", "documents": 200000, "in_table": 200000, "seconds_from_start": 3.881}
+{"client": "httpload", "port": 9301, "requests": 51, "clients": 1, "errors": 0, "client_ms": {"mean": 2.849, "p50": 2.146, "p90": 3.053, "p99": 31.767, "max": 31.767}, "qps_best": 350.5, "tag": "vfts_journal_b1000_msmarco_c1"}
+{"test": "drain", "tag": "vfts_journal_b1000_msmarco_c1", "documents": 50000, "in_table": 50000, "seconds_from_start": 1.13}

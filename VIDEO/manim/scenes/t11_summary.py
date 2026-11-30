@@ -1,7 +1,7 @@
-"""Take 11 - summary: the read, search, freshness and stored-index tiles (Vertica with vfts), the write, full
+"""Take 12 - summary: the read, search, freshness and stored-index tiles (Vertica with vfts), the write, full
 build and per-node copy tiles (MongoDB), the workload."""
 from kit import *
-from facts import BUILD, FETCH, FRESH, GET, J1, J3, J4_QPS, MRR, QPS, SETS, SIZE, WRITES
+from facts import BUILD, FETCH, FRESH, GET, J1, J3, J4_QPS, MEM, MRR, QPS, SETS, SIZE, WRITES080
 from scenes.common import tile
 
 
@@ -21,17 +21,21 @@ def pct_range(a, b):
 
 
 def build(f, tk):
-    f.head(["Read and search: ", ("Vertica with vfts.", VFTS)], sub="vfts / MongoDB · higher means vfts is faster")
+    f.head(["Read, search and write: ", ("Vertica with vfts.", VFTS)], sub="vfts / MongoDB · higher means vfts is faster")
+    w = [v / m for v, m in WRITES080.values()]
+    mm = MEM[("msmarco", 10)]
     blue = [("Full-text search", rng(QPS["vfts"], QPS["mongo"]), "queries per second"),
             ("Search with documents", rng(FETCH["vfts"], FETCH["mongo"]), "requests per second"),
-            ("Lookup by key", rng(GET["direct"], GET["mongo"]), "reads per second, as of the last refresh"),
-            ("Filter: on legal hold", f"{J3['vfts'] / J3['mongo']:.1f}×", "Enron, queries per second"),
-            ("Facet per custodian", f"{J4_QPS['vfts'] / J4_QPS['mongo']:.0f}×", "MS MARCO, queries per second"),
+            ("Lookup by key", rng(GET["direct"], GET["mongo"]), "reads per second"),
+            ("Filter: on legal hold", f"{J3['vfts'] / J3['mongo']:.1f}×", "Enron"),
+            ("Facet per custodian", f"{J4_QPS['vfts'] / J4_QPS['mongo']:.0f}×", "MS MARCO"),
             ("Add an attribute", f"{J1['mongo'] / J1['vfts']:.0f}×", "Enron, time"),
             ("Freshness", f"{FRESH['mongo'] / FRESH['vfts']:.0f}×", "write until searchable"),
-            ("Stored index", "smaller", f"{pct_range(SIZE['tables'], SIZE['mongo'])} of MongoDB Search")]
-    tiles = VGroup(*[tile(t, v, VFTS, w=3.45, h=1.3, sub=s) for t, v, s in blue]).arrange_in_grid(rows=2, cols=4, buff=(0.25, 0.25))
-    tiles.move_to([0, 0.4, 0])
+            ("Stored index", "smaller", f"{pct_range(SIZE['tables'], SIZE['mongo'])} of MongoDB's"),
+            ("A tenth of the memory", f"{mm['vfts'] / mm['mongo']:.0f}×", "MS MARCO; Enron: MongoDB did not finish"),
+            ("Writes (vfts 0.8)", f"{min(w):.1f}–{max(w):.1f}×", "documents per second")]
+    tiles = VGroup(*[tile(t, v, VFTS, w=2.6, h=1.25, sub=s) for t, v, s in blue]).arrange_in_grid(rows=2, cols=5, buff=(0.18, 0.22))
+    tiles.move_to([0, 0.45, 0])
     f.at(tk, "Vertica with V-F-T-S was faster than MongoDB")
     f.play(LaggedStart(*[FadeIn(t, scale=1.08) for t in tiles[:6]], lag_ratio=0.12), run_time=1.2, rate_func=EASE_OUT)
     f.at(tk, "typically by a factor of three to five")
@@ -41,20 +45,39 @@ def build(f, tk):
     f.at(tk, "while returning the same search results")
     same = VGroup(check(0.22), rich(["same search results · MRR@10 ", (f"{MRR['vfts']:.4f}", VFTS), " and ",
                                     (f"{MRR['mongo']:.4f}", MONGO)], size=18, weight=NORMAL, color=GRAY_TEXT)
-                  ).arrange(RIGHT, buff=0.2).move_to([0, -1.32, 0])
+                  ).arrange(RIGHT, buff=0.2).move_to([0, -1.3, 0])
     f.play(FadeIn(same, shift=UP * 0.1), run_time=0.45)
     f.at(tk, "made new documents searchable")
-    f.play(FadeIn(tiles[6], scale=1.08), run_time=0.5)
-    f.at(tk, "stored the smaller index")
-    f.play(FadeIn(tiles[7], scale=1.08), run_time=0.5)
+    f.play(FadeIn(tiles[6], scale=1.08), run_time=0.45)
+    f.at(tk, "stored the")
+    f.play(FadeIn(tiles[7], scale=1.08), run_time=0.45)
+    f.at(tk, "many times faster with a tenth of the memory")
+    f.play(FadeIn(tiles[8], scale=1.08), run_time=0.45)
+    f.at(tk, "wrote new documents faster than MongoDB")
+    f.play(FadeIn(tiles[9], scale=1.08), run_time=0.45)
 
-    f.at(tk, "MongoDB remains the stronger choice")
-    rose = [("Single-document writes", f"{WRITES['mongo']['enron'] / WRITES['vfts']['enron']:.1f}–"
-             f"{WRITES['mongo']['msmarco'] / WRITES['vfts']['msmarco']:.1f}×", "inserts per second"),
-            ("Full index build", build_range(), "time, with the merge into one segment"),
+    f.at(tk, "MongoDB completes a full index build sooner")
+    rose = [("Full index build", build_range(), "time, with the merge into one segment"),
             ("Search copy per node", "smaller", "than the vfts node cache")]
-    rt = VGroup(*[tile(t, v, MONGO, w=3.9, h=1.3, sub=s) for t, v, s in rose]).arrange(RIGHT, buff=0.3).move_to([0, -2.6, 0])
+    rt = VGroup(*[tile(t, v, MONGO, w=3.9, h=1.2, sub=s) for t, v, s in rose]).arrange(RIGHT, buff=0.3).move_to([0, -2.55, 0])
     rl = caps("MongoDB / vfts", size=10, color=MONGO, spacing=0.22).next_to(rt, UP, buff=0.12).align_to(rt, LEFT)
     f.play(FadeIn(rl), LaggedStart(*[FadeIn(t, scale=1.08) for t in rt], lag_ratio=0.15), run_time=0.9)
+
+    f.at(tk, "These are minimum numbers for Vertica", early=0.3)
+    f.clear_stage(run_time=0.4)
+    f.head(["Minimum numbers ", ("for Vertica.", VFTS)], sub="what was measured here, and what was not")
+    rows = [(icon_nodes(GRAY_TEXT, 0.4), "measured: one machine, Vertica 26.3 on one node"),
+            (icon_nodes(VFTS, 0.4), "more nodes, including the new compute-only nodes: more capacity"),
+            (icon_db(VFTS, 0.4), "more memory: more of the index in memory"),
+            (icon_bolt(AMBER, 0.4), "Vertica 26.4 performance improvements: not included here")]
+    g = VGroup(*[VGroup(i, body(t, size=22, color=WHITE_SOFT)).arrange(RIGHT, buff=0.3) for i, t in rows]).arrange(DOWN, buff=0.38, aligned_edge=LEFT)
+    g.move_to([0, -0.5, 0])
+    f.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.12) for r in g[:1]], lag_ratio=0.2), run_time=0.5)
+    f.at(tk, "More nodes")
+    f.play(FadeIn(g[1], shift=RIGHT * 0.12), run_time=0.45)
+    f.at(tk, "and more memory")
+    f.play(FadeIn(g[2], shift=RIGHT * 0.12), run_time=0.45)
+    f.at(tk, "Vertica twenty-six point four")
+    f.play(FadeIn(g[3], shift=RIGHT * 0.12), run_time=0.45)
     f.at(tk, "As always, the right choice depends on the workload")
     f.head(["The right choice ", ("depends on the workload.", AMBER)])

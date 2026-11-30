@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="534" viewBox="0 0 760 534" role="img" aria-label="New documents, 32 clients (vfts 0.8.0)">
+<style>
+.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.ax{stroke:#d9d8d4}
+.vfts{fill:#2a78d6}.es{fill:#eb6834}.os{fill:#1baf7a}.mongo{fill:#c2416b}.mongo_text{fill:#8a8984}.vfts_s{fill:#6250d6}.vfts_b{fill:#eda100}.vfts_d{fill:#174f8f}.vfts_i{fill:#5c9ce6}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.ax{stroke:#3a3a38}.vfts{fill:#3987e5}.es{fill:#d95926}.os{fill:#199e70}.mongo{fill:#e0628b}.mongo_text{fill:#a3a29c}.vfts_s{fill:#9085e9}.vfts_b{fill:#c98500}.vfts_d{fill:#7fb3f0}.vfts_i{fill:#2f6fbd}}
+text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+</style>
+<rect class="bg" width="760" height="534" rx="6"/>
+<text class="t1" x="16" y="24" font-size="15" font-weight="600">New documents, 32 clients (vfts 0.8.0)</text>
+<text class="t2" x="16" y="42" font-size="12">documents per second, acknowledged once durable, higher is better</text>
+<rect class="mongo" x="16" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="30" y="61" font-size="12">MongoDB insert</text>
+<rect class="vc" x="142.39999999999998" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="156.39999999999998" y="61" font-size="12">vfts, after the commit</text>
+<rect class="vj" x="321.59999999999997" y="52" width="10" height="10" rx="2"/>
+<text class="t2" x="335.59999999999997" y="61" font-size="12">vfts --journal</text>
+<text class="t1" x="120" y="109.5" font-size="12" text-anchor="end">Enron, one document per request</text>
+<path class="mongo" d="M130,80 h40.46479757460091 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-40.46479757460091 z"><title>mongo: 7242.837858107095</title></path>
+<text class="t2" x="180.4647975746009" y="91" font-size="11">7,243</text>
+<path class="vc" d="M130,97 h3.753346495571149 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-3.753346495571149 z"><title>vc: 1262.936853157342</title></path>
+<text class="t2" x="143.75334649557115" y="108" font-size="11">1,263</text>
+<path class="vj" d="M130,114 h112.05180097340666 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-112.05180097340666 z"><title>vj: 18903.591682419657</title></path>
+<text class="t2" x="252.05180097340667" y="125" font-size="11">18,904</text>
+<text class="t1" x="120" y="178.5" font-size="12" text-anchor="end">Enron, 100 documents per request</text>
+<path class="mongo" d="M130,149 h78.46881084344705 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-78.46881084344705 z"><title>mongo: 13433.283358320838</title></path>
+<text class="t2" x="218.46881084344705" y="160" font-size="11">13,433</text>
+<path class="vc" d="M130,166 h190.69757202846543 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-190.69757202846543 z"><title>vc: 31714.142928535734</title></path>
+<text class="t2" x="330.6975720284654" y="177" font-size="11">31,714</text>
+<path class="vj" d="M130,183 h187.19091471483068 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-187.19091471483068 z"><title>vj: 31142.946122703208</title></path>
+<text class="t2" x="327.1909147148307" y="194" font-size="11">31,143</text>
+<text class="t1" x="120" y="247.5" font-size="12" text-anchor="end">Enron, 1,000 documents per request</text>
+<path class="mongo" d="M130,218 h63.8054298642534 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-63.8054298642534 z"><title>mongo: 11044.776119402986</title></path>
+<text class="t2" x="203.8054298642534" y="229" font-size="11">11,045</text>
+<path class="vc" d="M130,235 h240.34389140271495 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-240.34389140271495 z"><title>vc: 39800.99502487562</title></path>
+<text class="t2" x="380.3438914027149" y="246" font-size="11">39,801</text>
+<path class="vj" d="M130,252 h164.03449490880558 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-164.03449490880558 z"><title>vj: 27371.014096072257</title></path>
+<text class="t2" x="304.0344949088056" y="263" font-size="11">27,371</text>
+<text class="t1" x="120" y="316.5" font-size="12" text-anchor="end">MS MARCO, one document per request</text>
+<path class="mongo" d="M130,287 h31.905422262823514 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-31.905422262823514 z"><title>mongo: 5848.607569621519</title></path>
+<text class="t2" x="171.90542226282352" y="298" font-size="11">5,849</text>
+<path class="vc" d="M130,304 h4.205164628646395 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-4.205164628646395 z"><title>vc: 1336.533173341333</title></path>
+<text class="t2" x="144.2051646286464" y="315" font-size="11">1,337</text>
+<path class="vj" d="M130,321 h128.45178579273383 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-128.45178579273383 z"><title>vj: 21574.97303128371</title></path>
+<text class="t2" x="268.45178579273386" y="332" font-size="11">21,575</text>
+<text class="t1" x="120" y="385.5" font-size="12" text-anchor="end">MS MARCO, 100 documents per request</text>
+<path class="mongo" d="M130,356 h302.00592237817744 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-302.00592237817744 z"><title>mongo: 49845.077461269364</title></path>
+<text class="t2" x="442.00592237817744" y="367" font-size="11">49,845</text>
+<path class="vc" d="M130,373 h248.9288975421792 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-248.9288975421792 z"><title>vc: 41199.40029985008</title></path>
+<text class="t2" x="388.9288975421792" y="384" font-size="11">41,199</text>
+<path class="vj" d="M130,390 h308.9819154470157 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-308.9819154470157 z"><title>vj: 50981.39179199592</title></path>
+<text class="t2" x="448.9819154470157" y="401" font-size="11">50,981</text>
+<text class="t1" x="120" y="454.5" font-size="12" text-anchor="end">MS MARCO, 1,000 documents per request</text>
+<path class="mongo" d="M130,425 h210.41176470588235 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-210.41176470588235 z"><title>mongo: 34925.37313432836</title></path>
+<text class="t2" x="350.4117647058823" y="436" font-size="11">34,925</text>
+<path class="vc" d="M130,442 h536.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-536.0 z"><title>vc: 87960.19900497512</title></path>
+<text class="t2" x="676.0" y="453" font-size="11">87,960</text>
+<path class="vj" d="M130,459 h312.3689910586557 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-312.3689910586557 z"><title>vj: 51533.1100231899</title></path>
+<text class="t2" x="452.3689910586557" y="470" font-size="11">51,533</text>
+<line class="ax" x1="130" y1="74" x2="130" y2="480" stroke-width="1"/>
+</svg>

@@ -14,9 +14,9 @@ TAKES = [(f"{int(n):02d}", title, " ".join(paras)) for n, title, _mp3, _on, para
 # the scene label at the bottom left during each take
 LABELS = {"01": "01 | MongoDB", "02": "02 | Vertica", "03": "03 | The comparison", "04": "04 | Full-text search",
           "05": "05 | Search with documents", "06": "06 | Lookup by key", "07": "07 | Filters and facets",
-          "08": "08 | Freshness", "09": "09 | Writes, build and size", "10": "10 | vfts 0.6",
-          "11": "11 | Summary", "12": "12 | Reproduce"}
+          "08": "08 | Freshness", "09": "09 | Less memory", "10": "10 | Writes, build and size",
+          "11": "11 | What vfts added", "12": "12 | Summary", "13": "13 | Reproduce"}
 
 # the chapters of the film; a music-only chapter card before the first take of each
 CHAPTERS = [("01", "The contenders"), ("03", "The comparison"), ("04", "The results"),
-            ("09", "The trade-offs"), ("11", "The verdict")]
+            ("10", "The trade-offs"), ("12", "The verdict")]

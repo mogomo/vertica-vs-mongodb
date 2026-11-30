@@ -1,6 +1,6 @@
 # The film
 
-"Vertica vs MongoDB, measured on MongoDB's home ground": 12 scenes (9:52), in the format of the vfts
+"Vertica vs MongoDB, measured on MongoDB's home ground": 13 scenes (version 4.0, about 11 minutes), in the format of the vfts
 film (Rocket Software mark, cold open with music only, chapter cards, one recording per scene, the
 Rocket Software / Vertica lockup, the closing mark, a silent disclaimer). The look: a clean black ground,
 Calibri for every word and number (Consolas only for code), frames drawn with sharp lines and no glow,
@@ -16,7 +16,7 @@ chart with the results beside it.
 | `narration_src/build_docx.py` | builds the two files below from the source (needs python-docx) |
 | `Vertica_vs_MongoDB_Narration.docx` | the narration, to read from while recording |
 | `narration.md` | the same as Markdown |
-| `AUDIO/voice_NN.mp3` | the recorded takes, one per scene (01 to 12) |
+| `AUDIO/voice_NN.mp3` | the recorded takes, one per scene (01 to 13) |
 | `work/whisper/`, `work/voice_words.json` | when every word is spoken (`manim/words.py`) |
 | `manim/narration.py` | the takes, the top-bar label of each, the five chapters |
 | `manim/timeline.py` | the clock: the voice is the master; every picture cue is a phrase of a take |
@@ -25,6 +25,7 @@ chart with the results beside it.
 | `manim/scenes/` | one `build(film, take)` per take (`t01_mongodb.py` ... `t12_github.py`), the cold open, chapter card, disclaimer |
 | `manim/kit.py`, `manim/style.py` | the look: fonts, colours, scene label, headline, cards, pills, speed rows, icons |
 | `manim/facts.py` | every number on screen, copied from `results/summary.md` |
+| `manim/squeeze_data.py`, `manim/writes_data.py` | the per-second series of the two live dashboards (take 09: memory taken away while it runs; take 10: 100,000 new emails), from the recorded runs (kept outside the repository) into `manim/data/squeeze.json` and `manim/data/writes.json`; every point is a recorded second or half-second |
 | `manim/render.sh` | renders the parts in parallel, joins them, mixes the sound |
 | `subtitles/` | the Hebrew subtitles for YouTube: `segments.py` (when each sentence is spoken), `he_text.py` (the Hebrew), `build_srt.py` (the .srt) |
 | `previous/` | earlier narrations (v1, v2), the v1 picture code, an unused take |

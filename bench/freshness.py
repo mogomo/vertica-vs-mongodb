@@ -3,6 +3,7 @@
 
     python3 -I bench/freshness.py mongo <set> [--n 20]
     python3 -I bench/freshness.py vfts  <set> [--n 20] [--port 9301]
+    [--res results/<file>.jsonl] [--label "<what vfts wrote through>"]
 
 Each round writes one new document with a word of its own and searches for that word until the
 document is found. Two times per round: the write (until acknowledged) and from the start of the
@@ -27,6 +28,8 @@ import common  # noqa: E402
 
 BASE = 2 * 10**9
 RES = pathlib.Path(__file__).resolve().parents[1] / "results" / "freshness.jsonl"
+if "--res" in sys.argv:
+    RES = pathlib.Path(sys.argv[sys.argv.index("--res") + 1]).resolve()
 
 
 def arg(name, default):
@@ -90,7 +93,7 @@ def vfts(name, n, port_w, port_s):
         writes.append((t1 - t0) * 1e3)
         seen.append((t2 - t0) * 1e3)
         time.sleep(0.2)
-    summary("vfts", name, "tsearch, live view", writes, seen)
+    summary("vfts", name, arg("--label", "tsearch, live view"), writes, seen)
 
 
 if __name__ == "__main__":

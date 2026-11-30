@@ -279,6 +279,69 @@ def eon_split_section():
             table(head, trs), ""]
 
 
+def writes080_section():
+    """New documents, measured again with vfts 0.8.0 (bench/writes/run_writes.sh): results/writes.jsonl, results/freshness_080.jsonl."""
+    w = jsonl("writes.jsonl")
+    if not w:
+        return []
+    per = {"s1": 1, "b100": 100, "b1000": 1000}
+
+    def row(tag):
+        hit = [x for x in w if x.get("tag") == tag and "client_ms" in x]
+        return hit[-1] if hit else None
+
+    def docs_s(tag, f):    # documents per second: the first request writes nothing (the load generators' connection set-up)
+        x = row(tag)
+        if not x or x.get("errors", 0) > 1:
+            return None
+        n = x["requests"]
+        return x["qps_best"] * (n - 1) / n * per[f]
+
+    def ms(tag):
+        x = row(tag)
+        return x["client_ms"]["mean"] if x and x.get("errors", 0) <= 1 else None
+
+    def drain(tag):
+        hit = [x for x in w if x.get("test") == "drain" and x.get("tag") == tag]
+        return hit[-1]["seconds_from_start"] if hit and hit[-1]["in_table"] >= hit[-1]["documents"] else None
+
+    what = {"s1": "one document per request", "b100": "100 documents per request", "b1000": "1,000 documents per request"}
+    rows, crows, g = [], [], []
+    for d in ("enron", "msmarco"):
+        for f in ("s1", "b100", "b1000"):
+            m = docs_s(f"mongo_{f}_{d}_c32", f)
+            vc = docs_s(f"vfts_commit4_s1_{d}_c32", f) if f == "s1" else docs_s(f"vfts_bulk_{f}_{d}_c32", f)
+            va = docs_s(f"vfts_journal_{f}_{d}_c32", f)          # acknowledged (into the journal) per second
+            dr = drain(f"vfts_journal_{f}_{d}_c32")
+            vj = (20000 if f == "s1" else 200000) / dr if dr else None   # into the table per second: what counts
+            best = max(x for x in (vc, vj) if x) if (vc or vj) else None
+            rows.append([NAMES[d], what[f], fmt(m, 0), fmt(vc, 0), fmt(vj, 0), fmt(dr), fmt(va, 0) if f == "s1" else "-",
+                         ratio(best, m) if best and m else "-"])
+            mc = ms(f"mongo_{f}_{d}_c1")
+            vcc = ms(f"vfts_commit1_s1_{d}_c1") if f == "s1" else ms(f"vfts_bulk_{f}_{d}_c1")
+            vjc = ms(f"vfts_journal_{f}_{d}_c1")
+            crows.append([NAMES[d], what[f], fmt(mc, 2), fmt(vcc, 2), fmt(vjc, 2)])
+            g.append((f"{NAMES[d]}, {what[f]}", {"mongo": m, "vc": vc, "vj": vj}))
+    md = ["## New documents, measured again with vfts 0.8.0 (bench/writes/run_writes.sh)", "",
+          "Documents per second, 32 clients. MongoDB: insert, acknowledged with its default write concern (majority, journaled). "
+          "vfts, after the commit: acknowledged after the COPY committed (one document per request: group commit, 4 sessions; batches: `_bulk`). "
+          "vfts --journal: acknowledged once in the broker's journal on disk and copied into the table behind it; its rate here is the "
+          "documents of the run divided by the time until all of them were in the table (searchable through the live view), not the "
+          "faster rate at which they were acknowledged (shown for one document per request).", "",
+          table(["Collection", "Requests", "MongoDB insert", "vfts, after the commit", "vfts --journal, into the table",
+                 "vfts --journal: all in the table after (s)", "vfts --journal, acknowledged", "vfts (the better) / MongoDB"], rows), "",
+          "One client, milliseconds per request:", "",
+          table(["Collection", "Requests", "MongoDB insert", "vfts, after the commit", "vfts --journal"], crows), ""]
+    fr = jsonl("freshness_080.jsonl")
+    if fr:
+        md += ["Time until a new document is searchable, measured again (Enron, 20 documents):", "",
+               table(["System", "Search", "write acknowledged (median ms)", "searchable (median ms)", "searchable (max ms)"],
+                     [[x["system"], x["search"], fmt(x["write_ms_median"], 2), fmt(x["searchable_ms_median"], 2), fmt(x["searchable_ms_max"], 2)] for x in fr]), ""]
+    svg_bars(os.path.join(CHARTS, "writes_080.svg"), "New documents, 32 clients (vfts 0.8.0)", "documents per second, acknowledged once durable",
+             g, "higher is better", [("mongo", "MongoDB insert"), ("vc", "vfts, after the commit"), ("vj", "vfts --journal")])
+    return md
+
+
 def main():
     os.makedirs(CHARTS, exist_ok=True)
     pub = json.load(open(os.path.join(RES, "published_vfts.json")))
@@ -447,6 +510,7 @@ def main():
     # ---------------------------------------------------------------- the index does not fit in memory
     md += memlimit_section()
     md += eon_split_section()
+    md += writes080_section()
     # the one-page card
     rr = lambda a, b: a / b if a and b else None
     tp_r = [rr(tp[d]["vfts"], tp[d]["mongo"]) for d in SETS]
@@ -462,9 +526,9 @@ def main():
                   (f"{fv.get('$search', 0) / fv.get('tsearch, live view', 1):.0f}x sooner", "new document searchable",
                    f"{fv.get('tsearch, live view', 0):.0f} ms vs {fv.get('$search', 0):.0f} ms|(MongoDB Search)")],
         "ratios": [(NAMES[d], r) for d, r in zip(SETS, tp_r) if r],
-        "lose": [f"Where MongoDB wins: sustained single-document writes ({rng(wr_r)[0]:.0f}-{rng(wr_r)[1]:.0f}x the inserts per second), a full index build",
-                 f"with vfts's merge into one segment (1.25-3x), a smaller copy on each search node. vfts stores the smaller index ({100 * st_r[0]:.0f}-{100 * st_r[1]:.0f}% of MongoDB Search's)",
-                 "and is searchable sooner on 3 of 5 collections."]})
+        "lose": ["Where MongoDB wins: a full index build with vfts's merge into one segment (1.25-3x), a smaller copy on each search node,",
+                 "single writes when each must commit in Vertica first. vfts 0.8.0 with its journal writes 2.6-3.7x faster;",
+                 f"vfts stores the smaller index ({100 * st_r[0]:.0f}-{100 * st_r[1]:.0f}% of MongoDB Search's) and is searchable sooner on 3 of 5 collections."]})
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write("\n".join(md) + "\n")
     print("wrote results/summary.md and results/charts/")

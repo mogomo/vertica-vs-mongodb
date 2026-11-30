@@ -41,7 +41,7 @@
 <text class="t2" x="897.9999999999999" y="380" font-size="12">4.85x</text>
 <line class="ax" x1="318.4325986673501" y1="230" x2="318.4325986673501" y2="392" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text class="t2" x="318.4325986673501" y="408" font-size="11" text-anchor="middle">1.0x = MongoDB Search</text>
-<text class="t2" x="24" y="420" font-size="12">Where MongoDB wins: sustained single-document writes (4-8x the inserts per second), a full index build</text>
-<text class="t2" x="24" y="437" font-size="12">with vfts's merge into one segment (1.25-3x), a smaller copy on each search node. vfts stores the smaller index (66-89% of MongoDB Search's)</text>
-<text class="t2" x="24" y="454" font-size="12">and is searchable sooner on 3 of 5 collections.</text>
+<text class="t2" x="24" y="420" font-size="12">Where MongoDB wins: a full index build with vfts's merge into one segment (1.25-3x), a smaller copy on each search node,</text>
+<text class="t2" x="24" y="437" font-size="12">single writes when each must commit in Vertica first. vfts 0.8.0 with its journal writes 2.6-3.7x faster;</text>
+<text class="t2" x="24" y="454" font-size="12">vfts stores the smaller index (66-89% of MongoDB Search's) and is searchable sooner on 3 of 5 collections.</text>
 </svg>

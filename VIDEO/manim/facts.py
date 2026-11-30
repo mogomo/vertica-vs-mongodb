@@ -86,3 +86,16 @@ MRR = {"vfts": 0.1815, "mongo": 0.1812}
 
 def x(a: float, b: float) -> float:
     return a / b
+
+# Less memory than the index (vfts 0.7.0; README "When the index does not fit in memory"): 32 clients, q/s.
+# Budget = a share of the vfts node cache (the larger index), the same bytes for both systems.
+# None: did not finish.
+MEM = {("enron", 25): {"vfts": 7242, "mongo": 72}, ("enron", 10): {"vfts": 7257, "mongo": None},
+       ("msmarco", 10): {"vfts": 883, "mongo": 42}}
+
+# Writes, vfts 0.8.0 (results/summary.md "New documents, measured again"): 32 clients, documents per second.
+# vfts: the better of "after the commit" and "--journal, into the table"; MongoDB: insert.
+WRITES080 = {("enron", "s1"): (18904, 7243), ("msmarco", "s1"): (21575, 5849),
+             ("enron", "b100"): (31714, 13433), ("enron", "b1000"): (39801, 11045),
+             ("msmarco", "b100"): (50981, 49845), ("msmarco", "b1000"): (87960, 34925)}
+WRITES_SCENE = {"docs": 100000, "mongo_s": 14.0, "vfts_ack_s": 4.5, "vfts_table_s": 5.0}   # the recorded scene run

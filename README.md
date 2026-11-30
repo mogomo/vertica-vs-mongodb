@@ -26,8 +26,9 @@
   [Build and size](#index-build-and-size) · [Less memory than the index](#when-the-index-does-not-fit-in-memory) ·
   [Calibration](#calibration)
 - [Where MongoDB wins, and why](#where-mongodb-wins-and-why) · [Where Vertica wins, and why](#where-vertica-wins-and-why)
-- [What was built for Vertica (vfts 0.6.0)](#what-was-built-for-vertica-vfts-060) and
-  [vfts 0.7.0: memory and the split index](#vfts-070-memory-and-the-split-index): reference of every new
+- [What was built for Vertica (vfts 0.6.0)](#what-was-built-for-vertica-vfts-060),
+  [vfts 0.7.0: memory and the split index](#vfts-070-memory-and-the-split-index) and
+  [vfts 0.8.0: writes](#vfts-080-writes): reference of every new
   procedure, function, parameter, endpoint and option, each with a full example
 - [The benchmark tools](#the-benchmark-tools): reference of every script and program of this repository
 - [Method](#method) · [Run it yourself](#run-it-yourself) · [Files](#files) · [License](#license) · [Disclaimer](#disclaimer)
@@ -46,8 +47,9 @@
 | Add an attribute to every document (J1), seconds | 0.5 and 3.2 | 27.3 and 221.5 | **vfts**, 54 and 69 times |
 | Change an attribute of 1% of the documents (J2), seconds | 0.33 and 2.81 | 0.24 and 3.53 | **MongoDB** on Enron, **vfts** on MS MARCO |
 | A new document searchable after, ms (median) | 25 | MongoDB Search 801; `$text` 3 | **vfts** against MongoDB Search, 32 times; `$text` sooner |
-| A new document acknowledged, one client, ms | 13.9 and 16.1 | 1.8 and 2.9 | **MongoDB**; both under 0.1 s |
-| New documents, one per request, sustained, per second | 1,259 and 1,296 (4 sessions) | 5,566 and 10,719 | **MongoDB**, 4 to 8 times |
+| A new document acknowledged, one client, ms (vfts 0.8.0) | `--journal` 0.57 and 0.54; after the commit 12.3 | 1.52 and 1.12 | **vfts** with `--journal`, 2.6 and 2.1 times; both under 0.1 s |
+| New documents, one per request, per second (vfts 0.8.0) | `--journal`, into the table: 18,904 and 21,575 | 7,243 and 5,849 | **vfts**, 2.6 and 3.7 times |
+| New documents in batches of 100 and 1,000, per second (vfts 0.8.0) | 31,714 to 87,960 | 11,045 to 49,845 | **vfts** 2.4 to 3.6 times; MS MARCO at 100 level |
 | Relevance on MS MARCO (MRR@10) | 0.1815 | MongoDB Search 0.1812 | the same |
 | Index build until searchable, seconds | 30.4 to 167.3 | MongoDB Search 35.9 to 114.7 | **vfts** on 3 of 5 (1.2 to 1.8 times), **MongoDB** on 2 (1.5 and 1.7 times) |
 | Index build with vfts's merge into one segment, seconds | 60.6 to 341.5 | MongoDB Search 35.9 to 114.7 | **MongoDB**, 1.25 to 3 times |
@@ -66,14 +68,22 @@ direct path, for filters and facets, and for how soon new data is found, Vertica
 faster than MongoDB on MongoDB's own ground, mostly by several times, and the index it stores in
 the database is the smaller one on every collection. With vfts 0.7.0 a node also needs the least
 memory: it searches Enron at full speed with a tenth of its index in memory and MS MARCO with a
-quarter, where MongoDB Search, with the same memory, is 2.6 to 101 times slower. MongoDB acknowledges a single write sooner
-(both well under a tenth of a second) and accepts 4 to 8 times as many single-document writes per
-second under sustained load; Vertica is built to load in batches, so such a stream is best batched
-on its way into Vertica. Index build is split: vfts is searchable sooner on three of the five
+quarter, where MongoDB Search, with the same memory, is 2.6 to 101 times slower. With vfts 0.8.0
+vfts also writes faster: a stream of single documents through the broker's journal goes into the
+table 2.6 to 3.7 times as fast as MongoDB inserts it, each write answered in about half a
+millisecond, and batches of 100 or 1,000 documents 2.4 to 3.6 times as fast (level on MS MARCO at
+100). Without the journal each write waits for a Vertica commit (about 12 ms). Index build is split: vfts is searchable sooner on three of the five
 collections, MongoDB Search on two, and with vfts's optional merge into one segment MongoDB Search
 completes the full build sooner; MongoDB Search also keeps the smaller copy on each search node.
 MongoDB's built-in `$text` index is not a search engine for this kind of work: it can express a
 third to two thirds of the queries, and answers in seconds.
+
+**Minimum numbers for Vertica.** Every Vertica number here was measured on one machine with Vertica
+26.3 on one node (and a split index on a 3-node Eon test cluster of small virtual machines). More
+capacity comes for sure from more nodes, including Vertica's new compute-only nodes, and from more
+memory: each node serves its own share of the searches; on the small Eon cluster three nodes
+served 2.2 times the searches of one, and a split index in memory 2.3 times. Vertica 26.4 (not GA
+yet) adds performance improvements that these numbers do not include.
 
 ## What was compared
 
@@ -230,21 +240,50 @@ attributes).
 
 ### New documents: writes
 
-![Writes](results/charts/writes.svg)
+![Writes](results/charts/writes_080.svg)
 
-| Collection | vfts, group commit, 1 session (docs/s) | vfts, 4 sessions (docs/s) | MongoDB `insert` (docs/s) | vfts, one client (ms) | MongoDB, one client (ms) |
-|---|---:|---:|---:|---:|---:|
-| Enron | 900 | 1,259 | **5,566** | 13.88 | **1.79** |
-| MS MARCO | 946 | 1,296 | **10,719** | 16.14 | **2.85** |
+Documents per second, 32 clients (vfts 0.8.0, measured on 30 November with
+[bench/writes/run_writes.sh](bench/writes/run_writes.sh); each collection from a fresh start of each
+system, each system alone):
 
-Each request is one new document, acknowledged after it is durable: MongoDB with its default
-write concern (majority, journaled), vfts after the COPY that holds it committed. The broker
-gathers whatever arrives while a COPY runs into the next one (group commit); Vertica's commits
-largely serialize, so more sessions add little. **For a sustained stream of single-document
-writes, MongoDB accepts 4 to 8 times as many per second**: Vertica is built to load many rows at a
-time, so such a stream is best batched on its way into Vertica. For one write, both acknowledge
-well under a tenth of a second (1.8 against 13.9 ms on Enron), and the new document is found 32
-times sooner in vfts ([Freshness](#freshness-until-a-new-document-is-found)).
+| Collection | Requests | MongoDB `insert` | vfts, after the commit | vfts `--journal`, into the table | vfts / MongoDB |
+|---|---|---:|---:|---:|---:|
+| Enron | one document each | 7,243 | 1,263 | **18,904** (all in the table 1.1 s after the start) | **2.6x** |
+| Enron | 100 documents each | 13,433 | **31,714** | 31,143 | **2.4x** |
+| Enron | 1,000 documents each | 11,045 | **39,801** | 27,371 | **3.6x** |
+| MS MARCO | one document each | 5,849 | 1,337 | **21,575** (0.9 s) | **3.7x** |
+| MS MARCO | 100 documents each | 49,845 | 41,199 | **50,981** | **1.0x** |
+| MS MARCO | 1,000 documents each | 34,925 | **87,960** | 51,533 | **2.5x** |
+
+| One client, ms per request | MongoDB `insert` | vfts, after the commit | vfts `--journal` |
+|---|---:|---:|---:|
+| Enron, one document | 1.52 | 12.32 | **0.57** |
+| MS MARCO, one document | 1.12 | 12.31 | **0.54** |
+| Enron, 1,000 documents | 522.07 | 78.24 | **9.26** |
+| MS MARCO, 1,000 documents | 209.12 | 53.76 | **2.85** |
+
+Every write is acknowledged once it is durable. MongoDB: `insert` with its default write concern
+(majority, journaled: in its journal on disk). vfts, after the commit: the broker's write sessions
+gather whatever arrives while a COPY runs into the next one (group commit), and answer after the
+COPY committed; batches (100 or 1,000 documents) go through
+[`POST /<index>/_bulk`](https://github.com/mogomo/vfts#vfts_broker-_bulk-and---journal-080).
+vfts `--journal` (vfts 0.8.0): the broker answers once the documents are in its journal on disk
+(fsync, as MongoDB), and copies them into the table behind it in large batches. Its rate in the
+table is the documents of the run divided by the time until every one of them was in the table
+(searchable through the live view), not the faster rate at which they were acknowledged (23,424 and
+27,170 per second for one document per request).
+
+- **One document per request:** with `--journal`, vfts puts 2.6 to 3.7 times as many documents per
+  second into the table as MongoDB inserts, and answers a single write in about half a millisecond.
+  Without the journal every request waits for a Vertica commit (about 12 ms, 1,263 to 1,337
+  documents per second): that is the path to choose when the answer must mean "searchable now".
+- **Batches:** with 100 or 1,000 documents per request vfts writes 2.4 to 3.6 times as many
+  documents per second on Enron; on MS MARCO's short passages the two are level at 100 per request
+  and vfts is 2.5 times faster at 1,000.
+- MongoDB's rate varies from run to run on MS MARCO (one document per request: 5,849 here, 8,528 in
+  a run the same day, 10,719 in the first benchmark); vfts with the journal is faster than each.
+- More detail and every run: [results/summary.md](results/summary.md) ("New documents, measured
+  again"), raw rows in `results/writes.jsonl`.
 
 ### Freshness: until a new document is found
 
@@ -258,6 +297,11 @@ times sooner in vfts ([Freshness](#freshness-until-a-new-document-is-found)).
 
 vfts searches every committed row through the index's live view; MongoDB Search finds a document
 after mongot read it from the collection's change stream; `$text` is updated in the write itself.
+
+Measured again on 30 November (vfts 0.8.0, `--journal`): vfts **31.0 ms** median (worst of 20:
+50.7 ms; the write acknowledged after 8.5 ms), MongoDB Search 802.2 ms, `$text` 9.1 ms
+(`results/freshness_080.jsonl`). The journal adds a few milliseconds before the document is in
+the table, and a search finds it as before: 26 times sooner than MongoDB Search.
 
 ### Index build and size
 
@@ -371,11 +415,11 @@ Within 2% (32 clients) and 8% (one client), in both directions: the published nu
 
 ## Where MongoDB wins, and why
 
-- **A sustained stream of single-document writes.** 4 to 8 times the documents per second, and a
-  single write acknowledged sooner (1.8 against 13.9 ms on Enron; both well under a tenth of a
-  second). A Vertica commit is a catalog transaction; MongoDB appends to its journal. Vertica is
-  built to load in batches: batch such a stream on its way in. The new document is still found 32
-  times sooner in vfts (25 ms against 801 ms).
+- **Single-document writes when each must be committed in Vertica before the answer** (vfts
+  without `--journal`): MongoDB answers in 1.1 to 1.5 ms and accepts 4 to 6 times as many per
+  second (7,243 against 1,263 on Enron), because a Vertica commit is a catalog transaction.
+  vfts 0.8.0's journal answers the way MongoDB does (once the write is on disk) and is then
+  faster ([New documents](#new-documents-writes)).
 - **A small partial update** (J2 on Enron, 5,174 documents): 0.24 s against 0.33 s. `$set` of one
   field of a document is what MongoDB is made for; vfts copies the attribute column again. On MS
   MARCO (88,419 documents) vfts is faster again (2.8 s against 3.5 s).
@@ -406,6 +450,9 @@ Within 2% (32 clients) and 8% (one client), in both directions: the published nu
   custodian: 0.81 ms against 211 ms); 2.4 times on Enron.
 - **Adding data next to the text** (J1): 54 times (Enron) and 69 times (MS MARCO). The
   attribute is a column, not a field of every document that the search index must index again.
+- **Writes** (vfts 0.8.0): with the broker's journal, single documents go into the table 2.6 to
+  3.7 times as fast as MongoDB inserts them, each answered in about half a millisecond; batches of
+  100 or 1,000 documents through `_bulk` 2.4 to 3.6 times as fast (level on MS MARCO at 100).
 - **Freshness**: a committed row is found at once (25 ms from the start of the write), against
   0.8 s for MongoDB Search: 32 times sooner.
 - **The stored index**: the index vfts keeps in the database is 66 to 89% of the size of the
@@ -754,6 +801,64 @@ per second per node): three replicated nodes have three times the reads of one, 
 a split index also reads every segment's dictionary. There a split gives the memory back (a third
 less per node) more than speed; with the index in memory it gives speed (2.3 times one node).
 
+## vfts 0.8.0: writes
+
+Two additions to `vfts_broker` in vfts 0.8.0, for the write tests ([New documents](#new-documents-writes)):
+
+| What | Why | How |
+|---|---|---|
+| `_bulk` | many new documents in one request, the way applications load data: one COPY, one commit | `POST /<index>/_bulk {"docs": [{"id": <doc_id>, "body": "<text>"}, ...]}` |
+| `--journal` | a write answered once it is on disk, as a database with a write-ahead log answers it, without waiting for a Vertica commit; the documents go into the table in large batches behind it | `vfts_broker ... --journal <absolute directory>` |
+
+The SQL functions and the indexes do not change. Full reference (every rule, the restart, refused
+rows): [vfts README, _bulk and --journal](https://github.com/mogomo/vfts#vfts_broker-_bulk-and---journal-080).
+
+### _bulk
+
+**Syntax**
+
+    POST /<index>/_bulk    {"docs": [{"id": <doc_id>, "body": "<text>"}, ...]}
+                           -> {"result": "created", "count": <documents>, "took": <ms>, "batch": <documents in the COPY>}
+
+The documents go into the index's source table with one `COPY` (together with whatever else
+waits, up to `--write-batch` documents), which commits; the answer comes after the commit (with
+`--journal`: once in the journal). Other keys of a document are ignored. The user of the request's
+HTTP Basic credentials writes, with Vertica's grants.
+
+**Example**
+
+```
+build/tools/vfts_broker --port 9397 --schema ex --mode sql --view live &
+curl -s -XPOST localhost:9397/notes/_bulk -d '{"docs": [{"id": 8, "body": "Invoice 8: payment received."}, {"id": 9, "body": "Invoice 9: payment overdue."}]}'
+   {"result": "created", "count": 2, "took": 7.006, "batch": 2}
+curl -s -XPOST localhost:9397/notes/_count -d '{"query": "invoice AND payment"}'
+   {"took": 11.554, "batch": 1, "count": 2}
+```
+
+### --journal
+
+**Syntax**
+
+    build/tools/vfts_broker --port port --schema schema [--mode sql | serve]
+                            --journal <absolute directory> [--writers n] [--write-batch n] ...
+
+`_doc` and `_bulk` are answered with `"journaled": true` once the documents are written to the
+journal and `fdatasync`ed (every request that waits shares one fsync). The write sessions copy them
+into the table behind it; a document is searchable once its COPY committed (in the benchmark about
+a second after a run of 20,000 began, 31 ms for a single document). The user's `INSERT` privilege
+and the text column's length are checked before anything is answered. At the start, the broker
+copies what is left in the journal into the tables, leaving out the doc_ids already there.
+
+**Example**
+
+```
+build/tools/vfts_broker --port 9396 --schema ex --mode sql --view live --journal /tmp/vfts_journal &
+curl -s -XPOST localhost:9396/notes/_doc -d '{"id": 10, "body": "Journal entry: the indemnity cap was raised."}'
+   {"result": "created", "id": 10, "journaled": true, "took": 0.011, "batch": 1}
+curl -s -XPOST localhost:9396/notes/_search -d '{"query": "\"indemnity cap\""}'
+   {"took": 7.335, "batch": 1, "hits": [{"id": 6, "score": 1.12794673442841}, {"id": 10, "score": 1.06031513214111}]}
+```
+
 ## The benchmark tools
 
 Everything runs from this repository, on the database machine, with Python 3 (standard library
@@ -775,6 +880,8 @@ and `pymongo`) and `libmongoc`.
 | `bench/freshness.py` | time until a new document is found | `python3 -I bench/freshness.py mongo enron` / `vfts enron --port 9301 --search-port 9302` |
 | `bench/compare.py`, `bench/answers.py` | same answers, query by query | `python3 -I bench/answers.py` |
 | `bench/memlimit/run_memlimit.sh` | search with less memory than the index: each system in a cgroup without swap, its file cache held to a budget (100, 50, 25, 10% of the vfts node cache), cold start per level, 32 clients and one client; one JSON line per run (q/s, ms, file cache held, MB read from disk, memory stalls, disk timeouts) | `bench/memlimit/run_memlimit.sh vfts \| mongo`; environment `MEM_SETS` (`enron msmarco`), `MEM_LEVELS` (`none 1.0 0.5 0.25 0.1`), `MEM_VARIANT` (a label for the vfts build), `VFTS` (its directory), `MEM_RES` (results file), `MEM_REQ32` (requests of a limited 32-client run, 4,000) |
+| `bench/writes/make_writes.py` | the write requests of `run_writes.sh`, the same documents for both: one per request (20,000), 100 and 1,000 per request (200,000 each, the 20,000 texts ten times with new ids); every file starts with a request that writes nothing (the load generators send the first request once per client to connect) | `python3 -I bench/writes/make_writes.py enron` (needs `out/ht/write_enron.mongo.req` of `bench/hometurf.py`) |
+| `bench/writes/run_writes.sh` | new documents on both systems, one system at a time, each collection from a fresh start: MongoDB `insert`; vfts after the commit (`_doc`, `_bulk`) and with `--journal` (and the time until all are in the table); 32 clients and one client; then freshness with the journal. Between runs: the new documents removed, the database's processes and the disk quiet | `bench/writes/run_writes.sh`; environment `WR_SETS` (`enron msmarco`), `WR_STEPS` (`mongo vfts`), `VFTS` (the vfts 0.8.0 directory), `WR_JOURNAL` (journal directory), `WR_DISK` (the disk of the idle check); results `results/writes.jsonl`, `results/freshness_080.jsonl` |
 | `bench/report.py` | `results/summary.md` and every chart | `python3 -I bench/report.py` |
 
 **Example**: one test by hand, MongoDB and vfts, Enron, 32 clients:
@@ -788,6 +895,23 @@ MONGO_URI="mongodb://admin:<password>@127.0.0.1:27017/?directConnection=true&aut
 python3 -I ~/vfts/bench/plan_c/mkreq.py enron ~/vfts/bench/queries/enron_x25.tsv out/v.req --min 20000
 ~/vfts/build/tools/httpload 9300 out/v.req --clients 32 --repeat 3
    {"client": "httpload", "port": 9300, "requests": 20000, "clients": 32, "errors": 0, "client_ms": {"mean": 3.602, ...}, "qps_best": 7352.3}
+```
+
+**Example**: the write tests of vfts 0.8.0 (MongoDB and Vertica installed, `VSQL_*` in the
+environment or in `~/mongo_bench/secrets/vt.env`; about 25 minutes):
+
+```
+bench/writes/run_writes.sh
+   12:38:07 start: sets enron msmarco, steps mongo vfts, broker ~/vfts_080/build/tools/vfts_broker
+   12:38:13 starting MongoDB for enron
+   12:39:08 mongo s1 enron c32
+   {"client": "mongoload", "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 4.413, ...}, "qps_best": 7243.2, "tag": "mongo_s1_enron_c32"}
+   ...
+   12:53:56 vfts_journal_s1_enron_c32
+   {"client": "httpload", "port": 9301, "requests": 20001, "clients": 32, "errors": 0, "client_ms": {"mean": 1.363, ...}, "qps_best": 23425.5, "tag": "vfts_journal_s1_enron_c32"}
+   {"test": "drain", "tag": "vfts_journal_s1_enron_c32", "documents": 20000, "in_table": 20000, "seconds_from_start": 1.058}
+   ...
+   13:00:56 WRITES_DONE
 ```
 
 **Example**: the memory test of vfts 0.7.0 (Vertica just started with vfts 0.7.0 deployed, no

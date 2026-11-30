@@ -15,8 +15,9 @@ So the question here is a hard one for Vertica: **on the work MongoDB is chosen 
 Vertica get, and where can it win?** Vertica gets its full-text search from
 [vfts](https://github.com/mogomo/vfts), a C++ extension (a UDx library) with BM25 ranking, phrases,
 proximity, prefixes and fuzzy words, which an earlier benchmark compared with Elasticsearch and
-OpenSearch. For this one, vfts got four new pieces aimed straight at MongoDB's strengths: a
-**document store**, three ways to **serve documents**, and **group-commit writes**.
+OpenSearch. For this one, vfts got new pieces aimed straight at MongoDB's strengths: a
+**document store**, three ways to **serve documents**, **group-commit writes** (vfts 0.6.0), a node
+that needs **less memory** than its index (0.7.0), and **batch writes with a journal** (0.8.0).
 
 **The results, in one paragraph.** With 32 clients, vfts answers **2.7 to 4.9 times** as many
 searches per second as MongoDB Search on all five collections (Hebrew Wikipedia 20,138 against
@@ -28,8 +29,10 @@ faster on MS MARCO, adding an attribute to every document 54 to 69 times, and a 
 searchable after 25 ms instead of 0.8 s, 32 times sooner. The index vfts stores in the database
 is the smaller one on every collection (66 to 89% of MongoDB Search's), and it is searchable sooner
 on three of the five. With vfts 0.7.0 a node also needs the least memory: full speed on Enron with
-a tenth of its index in memory and on MS MARCO with a quarter. **MongoDB wins where it should**: a sustained stream of single-document writes
-(4 to 8 times the documents per second), the full index build when vfts adds its optional merge
+a tenth of its index in memory and on MS MARCO with a quarter. With vfts 0.8.0 it also writes
+faster: single documents through the broker's journal 2.6 to 3.7 times MongoDB's rate, batches 2.4
+to 3.6 times (level on MS MARCO at 100 per request). **MongoDB wins where it should**: single
+writes when each must be committed in Vertica before the answer, the full index build when vfts adds its optional merge
 into one segment, a smaller copy of the index on each search node, a small partial update on
 Enron, and reads of long articles when vfts serves them through its search statement. Both find the same documents (MRR@10 0.1815 against
 0.1812). MongoDB's built-in `$text` index is not a contender for this work: it can express a third
@@ -96,6 +99,13 @@ the same machine:
   elsewhere; relevance on MS MARCO is the same (MRR@10 0.1812 for MongoDB Search, 0.1815 for vfts).
 - **Elasticsearch and OpenSearch** are in the tables with the numbers the vfts benchmark
   published on this machine; vfts's search tests, run again today, are within 2% of them.
+
+**Minimum numbers for Vertica.** Every Vertica number here was measured on one machine with Vertica
+26.3 on one node (and a split index on a 3-node Eon test cluster of small virtual machines). More
+capacity comes for sure from more nodes, including Vertica's new compute-only nodes, and from more
+memory: each node serves its own share of the searches; on the small Eon cluster three nodes served
+2.2 times the searches of one, and a split index in memory 2.3 times. Vertica 26.4 (not GA yet)
+adds performance improvements that these numbers do not include.
 
 ## Search
 
@@ -184,20 +194,24 @@ attribute shows the two models: MongoDB rewrites the documents and mongot indexe
 
 ## New documents
 
-![Writes](../results/charts/writes.svg)
+![Writes](../results/charts/writes_080.svg)
 
-| Collection | vfts, 1 session | vfts, 4 sessions | MongoDB |
+| 32 clients, documents per second | MongoDB | vfts, after the commit | vfts with `--journal` |
 |---|---:|---:|---:|
-| Enron | 900 | 1,259 | **5,566** |
-| MS MARCO | 946 | 1,296 | **10,719** |
+| Enron, one per request | 7,243 | 1,263 | **18,904** |
+| MS MARCO, one per request | 5,849 | 1,337 | **21,575** |
+| Enron, 100 / 1,000 per request | 13,433 / 11,045 | **31,714 / 39,801** | 31,143 / 27,371 |
+| MS MARCO, 100 / 1,000 per request | 49,845 / 34,925 | 41,199 / **87,960** | **50,981** / 51,533 |
 
-*New documents per second, one per request, 32 clients, each acknowledged once durable.* The vfts
-broker gathers the documents that arrive while a COPY runs into the next COPY (group commit), but
-a Vertica commit is a catalog transaction and they largely serialize. **This is MongoDB's
-clearest result**: under a sustained stream of single-document writes it accepts 4 to 8 times as
-many per second. Vertica is built to load in batches, so such a stream is best batched on its way
-into Vertica. For one write, both answer well under a tenth of a second (MongoDB 1.8 ms, vfts
-13.9 ms on Enron), and the next test shows which of them finds the new document first.
+*Each write acknowledged once durable; each system alone, each collection from a fresh start.*
+A single document answered only after its own Vertica commit (a catalog transaction, about 12 ms)
+goes in at 1,263 per second. With `vfts_broker --journal` (vfts 0.8.0), a write is answered the
+way MongoDB answers it, once it is in the broker's journal on disk (fsync), in about half a
+millisecond, and the broker copies the documents into the table behind it in large
+batches. Counted by when the documents were actually in the table, that is **2.6 to 3.7 times**
+MongoDB's rate; all 20,000 documents of a run were searchable about a second after the run began.
+Batches, the way applications load data, go through the new `POST /<index>/_bulk`: **2.4 to 3.6
+times** MongoDB's rate on Enron, level on MS MARCO at 100 per request, 2.5 times at 1,000.
 
 ## How soon is a new document found
 
@@ -213,7 +227,9 @@ A document is written with a word of its own, then searched for until it is foun
 
 vfts searches every committed row through the index's live view. MongoDB Search finds a document
 once mongot has read it from the change stream: eventually, about 0.8 s here. `$text` is updated in
-the write itself, but it is the index that cannot run the queries.
+the write itself, but it is the index that cannot run the queries. Written through the journal
+(vfts 0.8.0), a new document was searchable after 31 ms (median of 20), against 802 ms for MongoDB
+Search measured the same day.
 
 ## The index: build and size
 
@@ -350,6 +366,35 @@ curl -s -XPOST localhost:9397/notes/_search -d '{"query": "\"indemnity clause\""
 Document 7 is acknowledged once its COPY committed (8.9 ms, alone in its batch), and the very next
 search finds it: this broker searches the index's live view, so no refresh is needed in between.
 
+### `POST /<index>/_bulk`: many new documents in one request (vfts 0.8.0)
+
+*Why*: applications load data in batches; one request becomes one COPY and one commit.
+
+    POST /<index>/_bulk  {"docs": [{"id": <doc_id>, "body": "<text>"}, ...]}   -> {"result": "created", "count": <n>, ...}
+
+```
+build/tools/vfts_broker --port 9397 --schema ex --mode sql --view live &
+curl -s -XPOST localhost:9397/notes/_bulk -d '{"docs": [{"id": 8, "body": "Invoice 8: payment received."}, {"id": 9, "body": "Invoice 9: payment overdue."}]}'
+   {"result": "created", "count": 2, "took": 7.006, "batch": 2}
+curl -s -XPOST localhost:9397/notes/_count -d '{"query": "invoice AND payment"}'
+   {"took": 11.554, "batch": 1, "count": 2}
+```
+
+### `--journal`: a write answered once it is on disk (vfts 0.8.0)
+
+*Why*: a stream of single documents should not wait for a Vertica commit each; a database with a
+write-ahead log answers once the write is on disk, and so does the broker with `--journal`.
+
+    vfts_broker ... --journal <absolute directory>
+
+```
+build/tools/vfts_broker --port 9396 --schema ex --mode sql --view live --journal /tmp/vfts_journal &
+curl -s -XPOST localhost:9396/notes/_doc -d '{"id": 10, "body": "Journal entry: the indemnity cap was raised."}'
+   {"result": "created", "id": 10, "journaled": true, "took": 0.011, "batch": 1}
+curl -s -XPOST localhost:9396/notes/_search -d '{"query": "\"indemnity cap\""}'
+   {"took": 7.335, "batch": 1, "hits": [{"id": 6, "score": 1.12794673442841}, {"id": 10, "score": 1.06031513214111}]}
+```
+
 ### `--docs store | direct | input`: where the documents come from
 
 *Why*: each fits another situation, and each can be switched on per broker, with the others as
@@ -447,9 +492,9 @@ memory it gives speed.
 
 ## Where MongoDB wins
 
-- **A sustained stream of single-document writes**: 4 to 8 times the documents per second, and one
-  write acknowledged sooner (1.8 to 2.9 ms against 14 to 16 ms, both well under a tenth of a
-  second). The new document is still found 32 times sooner in vfts.
+- **Single writes that must be committed in Vertica before the answer** (vfts without its
+  journal): 7,243 against 1,263 per second on Enron, 1.5 ms against 12 ms for one write. With
+  `--journal` (vfts 0.8.0), vfts is the faster one.
 - **A small partial update**: changing a field of 5,174 Enron documents, 0.24 s against 0.33 s.
 - **Reads of long documents through the search statement**: 243,648 against 102,569 per second on
   the Hebrew Wikipedia; vfts needs its direct path to win there.
@@ -462,8 +507,9 @@ memory it gives speed.
 
 ## Choosing
 
-If the application writes a sustained stream of single documents and reads each one back by id
-at once, MongoDB is built for it, and its search is good enough for many uses. If the work is search (ranked, with phrases and
+If the application is a document store first, documents changed field by field and read back by
+id with no search at all, MongoDB is built for it, and its search is good enough for many uses.
+Streams of new documents no longer decide it: vfts 0.8.0 takes them faster. If the work is search (ranked, with phrases and
 proximity, filters and facets over all matches), or the text has to meet the rest of the data in
 SQL, Vertica with vfts answers several times faster, finds new rows sooner, and, with the document
 store, reads documents by id faster than MongoDB. Both return the same documents for the same

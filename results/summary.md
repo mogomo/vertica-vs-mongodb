@@ -185,3 +185,35 @@ One index larger than a node's memory (MS MARCO 8 times: 70.7 million passages, 
 | replicated on 3 nodes | 6 | 0.170 | 0.489 | 8.1 | 12,435 / 12,315 / 12,048 | 75,937 / 90,860 / 95,618 |
 | split over 3 nodes | 6 | 0.067 | 0.251 | 25.8 | 9,460 / 9,460 / 9,460 | 66,439 / 66,516 / 66,508 |
 
+## New documents, measured again with vfts 0.8.0 (bench/writes/run_writes.sh)
+
+Documents per second, 32 clients. MongoDB: insert, acknowledged with its default write concern (majority, journaled). vfts, after the commit: acknowledged after the COPY committed (one document per request: group commit, 4 sessions; batches: `_bulk`). vfts --journal: acknowledged once in the broker's journal on disk and copied into the table behind it; its rate here is the documents of the run divided by the time until all of them were in the table (searchable through the live view), not the faster rate at which they were acknowledged (shown for one document per request).
+
+| Collection | Requests | MongoDB insert | vfts, after the commit | vfts --journal, into the table | vfts --journal: all in the table after (s) | vfts --journal, acknowledged | vfts (the better) / MongoDB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Enron | one document per request | 7,243 | 1,263 | 18,904 | 1.1 | 23,424 | 2.61x |
+| Enron | 100 documents per request | 13,433 | 31,714 | 31,143 | 6.4 | - | 2.36x |
+| Enron | 1,000 documents per request | 11,045 | 39,801 | 27,371 | 7.3 | - | 3.60x |
+| MS MARCO | one document per request | 5,849 | 1,337 | 21,575 | 0.9 | 27,170 | 3.69x |
+| MS MARCO | 100 documents per request | 49,845 | 41,199 | 50,981 | 3.9 | - | 1.02x |
+| MS MARCO | 1,000 documents per request | 34,925 | 87,960 | 51,533 | 3.9 | - | 2.52x |
+
+One client, milliseconds per request:
+
+| Collection | Requests | MongoDB insert | vfts, after the commit | vfts --journal |
+|---|---:|---:|---:|---:|
+| Enron | one document per request | 1.52 | 12.32 | 0.57 |
+| Enron | 100 documents per request | 55.64 | 26.62 | 1.56 |
+| Enron | 1,000 documents per request | 522.07 | 78.24 | 9.26 |
+| MS MARCO | one document per request | 1.12 | 12.31 | 0.54 |
+| MS MARCO | 100 documents per request | 21.04 | 17.19 | 0.84 |
+| MS MARCO | 1,000 documents per request | 209.12 | 53.76 | 2.85 |
+
+Time until a new document is searchable, measured again (Enron, 20 documents):
+
+| System | Search | write acknowledged (median ms) | searchable (median ms) | searchable (max ms) |
+|---|---:|---:|---:|---:|
+| mongodb | $search | 8.39 | 802.17 | 911.99 |
+| mongodb | $text | 8.43 | 9.08 | 16.67 |
+| vfts | tsearch, live view; written with --journal | 8.46 | 30.95 | 50.66 |
+

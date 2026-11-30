@@ -1,11 +1,22 @@
-"""Take 09 - writes, build and size: a new document found 32x sooner (and acknowledged sooner by MongoDB),
-sustained single-document writes (MongoDB) and Vertica's batch answer, the stored index (vfts smaller) and the
-per-node copy, the index build (vfts searchable sooner on 3 of 5; MongoDB with the merge), the optional document
-store (reads by key 3-5x, a copy on disk)."""
+"""Take 10 - writes, build and size: a dashboard replayed from the recorded writes run (data/writes.json, made by
+writes_data.py from private/story/scene_data/scene_writes): 100,000 new emails, one per request, 32 clients; the
+benchmark's write results (vfts 0.8.0, results/summary.md); the stored index (vfts smaller) and the per-node copy;
+the index build (vfts searchable sooner on 3 of 5; MongoDB with the merge)."""
+import json
+from pathlib import Path
+
 from kit import *
-from facts import (BUILD, BUILD_SEARCHABLE, ENRON_COLLECTION_MB, ENRON_DOCSTORE_MB, FRESH, GET, SETS, SIZE,
-                   WRITE_MS1, WRITES)
-from scenes.common import Grouped, legend, two_col
+from facts import BUILD, BUILD_SEARCHABLE, SETS, SIZE, WRITES080, WRITES_SCENE
+from scenes.common import Grouped, legend
+
+WD = json.loads((Path(__file__).resolve().parents[1] / "data" / "writes.json").read_text())
+CX0, CX1, CY0, CY1 = -5.75, 1.75, -2.65, 1.05
+RX0, RX1 = 2.75, 6.55
+
+
+def _panel(x0, x1, y0, y1):
+    return RoundedRectangle(corner_radius=0.12, width=x1 - x0, height=y1 - y0).set_fill(PANEL_FILL, 1) \
+        .set_stroke(GRAY_DIM, 1, 0.5).move_to([(x0 + x1) / 2, (y0 + y1) / 2, 0])
 
 
 def _grow_series(g, k, run_time=0.5):
@@ -20,71 +31,107 @@ def _show_two(g, run_time=1.5):
 
 
 def build(f, tk):
-    # ---- a new document: found sooner, acknowledged sooner ----
-    fx_ = FRESH["mongo"] / FRESH["vfts"]
-    f.head(["A new document: ", (f"found {fx_:.0f}× sooner.", VFTS)],
-           sub="Enron · from the start of a write until a search finds it")
-    c1 = card(5.6, 2.6, VFTS).move_to([-3.1, -0.1, 0])
-    h1 = caps("searchable · median", size=11, color=VFTS, spacing=0.2).move_to(c1.box.get_top() + DOWN * 0.4)
-    f.play(FadeIn(c1), FadeIn(h1), run_time=0.45)
-    f.at(tk, "V-F-T-S took twenty-five milliseconds")
-    v1 = two_col([("vfts", VFTS, f"{FRESH['vfts']:.0f} ms", WHITE_SOFT),
-                  ("MongoDB Search", MONGO, f"{FRESH['mongo']:.0f} ms", GRAY_TEXT)], size=30).move_to(c1.get_center() + DOWN * 0.15)
-    f.play(FadeIn(v1, shift=UP * 0.1), run_time=0.5)
-    f.at(tk, "thirty-two times longer")
-    fac = rich([(f"{fx_:.0f}×", AMBER), " sooner, ", ("vfts", VFTS)], size=22).next_to(c1, DOWN, buff=0.3)
-    f.play(FadeIn(fac, shift=UP * 0.08), run_time=0.4)
-    f.at(tk, "acknowledges the write itself sooner")
-    c2 = card(5.6, 2.6, MONGO).move_to([3.1, -0.1, 0])
-    h2 = caps("acknowledged · one client", size=11, color=MONGO, spacing=0.2).move_to(c2.box.get_top() + DOWN * 0.4)
-    v2 = two_col([("MongoDB", MONGO, f"{WRITE_MS1['mongo']['enron']:.1f} ms", WHITE_SOFT),
-                  ("vfts", VFTS, f"{WRITE_MS1['vfts']['enron']:.1f} ms", GRAY_TEXT)], size=30).move_to(c2.get_center() + DOWN * 0.15)
-    f.play(FadeIn(c2), FadeIn(h2), FadeIn(v2, shift=UP * 0.1), run_time=0.6)
-    f.at(tk, "both are instant for a person")
-    inst = body("both under 0.1 s: instant for a person", size=17, color=GRAY_TEXT).next_to(c2, DOWN, buff=0.3)
-    f.play(FadeIn(inst, shift=UP * 0.08), run_time=0.4)
+    # ---- the recorded run: 100,000 new emails, one per request, 32 clients ----
+    f.head(["100,000 new emails, ", ("one per request.", VFTS)], sub="Enron · 32 clients · each system alone · replayed from the recorded run")
+    step = WD["mongo"]["step"]
+    T = max(len(WD["mongo"]["acked"]), len(WD["vfts"]["in_table"])) * step
+    N = WRITES_SCENE["docs"]
+    xs = lambda t: CX0 + (CX1 - CX0) * t / T
+    ys = lambda n: CY0 + (CY1 - CY0) * n / N
+    g = VGroup(_panel(-6.6, 2.45, -3.55, 1.75),
+               rich([("DOCUMENTS", GRAY_TEXT), ("  ·  over the test clock, seconds", GRAY_DIM)], size=13, weight=BOLD).move_to([-6.35, 1.45, 0], aligned_edge=LEFT))
+    for n, t in ((0, "0"), (25000, "25,000"), (50000, "50,000"), (75000, "75,000"), (100000, "100,000")):
+        g.add(Line([CX0, ys(n), 0], [CX1, ys(n), 0]).set_stroke(GRAY_DIM, 1, 0.3), body(t, size=12, color=GRAY_TEXT).move_to([CX0 - 0.12, ys(n), 0], aligned_edge=RIGHT))
+    for sec in range(0, int(T) + 1, 2):
+        g.add(body(f"{sec} s", size=12, color=GRAY_TEXT).move_to([xs(sec), CY0 - 0.25, 0]))
+    lg = legend([("MongoDB, acknowledged", MONGO), ("vfts, acknowledged (journal)", VFTS), ("vfts, in the table", TEAL)], size=13).move_to([-2.1, -3.3, 0])
+    g.add(lg)
+    for y0, y1, t in ((0.45, 1.75, "Test clock · s"), (-0.95, 0.3, "Acknowledged"), (-2.3, -1.1, "In the table (searchable)"), (-3.55, -2.45, "All done after")):
+        g.add(_panel(RX0, RX1, y0, y1), caps(t, size=11, color=GRAY_TEXT, spacing=0.12).move_to([RX0 + 0.25, y1 - 0.25, 0], aligned_edge=LEFT))
+    f.play(FadeIn(g), run_time=0.6)
+    clock = ValueTracker(0.0)
+    k = lambda: int(clock.get_value() / step)
 
-    # ---- sustained single-document writes, and Vertica's answer: batches ----
-    f.at(tk, "Under sustained load", early=0.3)
-    f.clear_stage(run_time=0.4)
-    f.head(["Sustained single-document writes: ", ("MongoDB accepts more.", MONGO)],
-           sub="one document per request · 32 clients · documents per second")
-    rows = SpeedRows([("MongoDB", "insert · Enron and MS MARCO", WRITES["mongo"]["msmarco"], MONGO,
-                       f"{WRITES['mongo']['enron']:,} – {WRITES['mongo']['msmarco']:,}"),
-                      ("Vertica · vfts", "HTTP writes, group commit", WRITES["vfts"]["msmarco"], VFTS,
-                       f"{WRITES['vfts']['enron']:,} – {WRITES['vfts']['msmarco']:,}")], top=1.0, value_size=28,
-                     track=(-1.8, 1.9))
-    f.play(rows.show(0), rows.show(1), run_time=0.7)
-    f.at(tk, "four to eight times as many")
-    lo = WRITES["mongo"]["enron"] / WRITES["vfts"]["enron"]
-    hi = WRITES["mongo"]["msmarco"] / WRITES["vfts"]["msmarco"]
-    fl = factor_line([(f"{lo:.1f}× to {hi:.1f}×", AMBER), " the inserts per second"], y=-1.75, size=28)
+    def series(sysname, field, col):
+        d = WD[sysname][field]
+
+        def mk():
+            n = min(k(), len(d))
+            if n < 2:
+                return VMobject()
+            return VMobject().set_points_as_corners([[xs((i + 1) * step), ys(d[i]), 0] for i in range(n)]).set_stroke(col, 2.6)
+        return always_redraw(mk)
+
+    def val(sysname, field):
+        d = WD[sysname][field]
+        return d[min(k(), len(d)) - 1] if d and k() > 0 else 0
+
+    def counters():
+        t = clock.get_value()
+        grp = VGroup(num(f"{t:4.1f}", size=40, color=WHITE_SOFT).move_to([RX0 + 0.25, 0.85, 0], aligned_edge=LEFT))
+        for j, (name, sysname, col) in enumerate((("MongoDB", "mongo", MONGO), ("vfts", "vfts", VFTS))):
+            x = RX0 + 0.25 + j * 1.9
+            grp.add(body(name, size=12, color=col).move_to([x, -0.35, 0], aligned_edge=LEFT),
+                    num(f"{val(sysname, 'acked'):,}", size=22, color=col).move_to([x, -0.65, 0], aligned_edge=LEFT))
+        grp.add(body("vfts", size=12, color=TEAL).move_to([RX0 + 0.25, -1.55, 0], aligned_edge=LEFT),
+                num(f"{val('vfts', 'in_table'):,}", size=22, color=TEAL).move_to([RX0 + 0.25, -1.85, 0], aligned_edge=LEFT))
+        done = VGroup()
+        if t >= WRITES_SCENE["vfts_table_s"]:
+            done.add(body(f"vfts: {WRITES_SCENE['vfts_ack_s']} s, in the table {WRITES_SCENE['vfts_table_s']} s", size=13, color=VFTS))
+        if t >= WRITES_SCENE["mongo_s"]:
+            done.add(body(f"MongoDB: {WRITES_SCENE['mongo_s']} s", size=13, color=MONGO))
+        if len(done):
+            done.arrange(DOWN, buff=0.08, aligned_edge=LEFT).move_to([RX0 + 0.25, -3.05, 0], aligned_edge=LEFT)
+        grp.add(done)
+        return grp
+
+    live = VGroup(series("mongo", "acked", MONGO), series("vfts", "acked", VFTS), series("vfts", "in_table", TEAL), always_redraw(counters))
+    f.add(live)
+    f.at(tk, "Here, thirty-two clients sent")
+    f.play(clock.animate.set_value(T), run_time=max(4.0, f.cue(tk, "all of them were searchable after five", end=True) - f.now()), rate_func=linear)
+
+    # ---- the benchmark: one document per request, and batches ----
+    f.at(tk, "Across the benchmark", early=0.3)
+    f.play(FadeOut(VGroup(g, live)), run_time=0.4)
+    f.remove(live)
+    (ve, me), (vm, mm) = WRITES080[("enron", "s1")], WRITES080[("msmarco", "s1")]
+    f.head(["One document per request: ", ("vfts with its journal.", VFTS)], sub="32 clients · documents per second into the table · vfts 0.8.0")
+    rows = SpeedRows([("vfts · Enron", "--journal, into the table", ve, VFTS, f"{ve:,}"), ("MongoDB · Enron", "insert", me, MONGO, f"{me:,}"),
+                      ("vfts · MS MARCO", "--journal, into the table", vm, VFTS, f"{vm:,}"), ("MongoDB · MS MARCO", "insert", mm, MONGO, f"{mm:,}")],
+                     top=1.5, row_h=0.72, gap=0.16, value_size=28)
+    f.play(LaggedStart(*[rows.show(i, run_time=0.5) for i in range(4)], lag_ratio=0.2), run_time=1.4)
+    f.at(tk, "two point six to three point seven times")
+    fl = factor_line([(f"{ve / me:.1f}× and {vm / mm:.1f}×", AMBER), " the documents per second"], y=-2.25, size=28)
     f.play(FadeIn(fl, shift=UP * 0.1), run_time=0.45)
+    f.at(tk, "about half a millisecond")
+    ms = body("one write, one client: vfts 0.57 and 0.54 ms · MongoDB 1.52 and 1.12 ms", size=17, color=GRAY_TEXT).move_to([0, -2.9, 0])
+    f.play(FadeIn(ms, shift=UP * 0.08), run_time=0.4)
 
-    f.at(tk, "Vertica is designed to load in batches")
+    f.at(tk, "In batches of a hundred or a thousand", early=0.3)
     rows.stop()
-    f.play(FadeOut(VGroup(rows, fl)), run_time=0.4)
-    f.sub("Vertica is designed to load in batches")
-    mg = node("MongoDB", MONGO, w=2.4, h=1.2, icon=icon_db(MONGO, 0.4)).move_to([3.9, 0.6, 0])
-    vt = node("Vertica", VFTS, w=2.4, h=1.2, icon=icon_columns(VFTS, 0.4)).move_to([3.9, -1.6, 0])
-    f.play(FadeIn(mg), FadeIn(vt), run_time=0.4)
-    singles = VGroup(*[icon_doc(MONGO, 0.3) for _ in range(5)]).arrange(RIGHT, buff=0.3).move_to([-2.6, 0.6, 0])
-    f.play(LaggedStart(*[FadeIn(d) for d in singles], lag_ratio=0.1), run_time=0.4)
-    f.play(LaggedStart(*[d.animate.move_to(mg.card.box.get_left()).set_opacity(0) for d in singles], lag_ratio=0.15),
-           run_time=0.9)
-    batch = VGroup(*[icon_doc(VFTS, 0.28) for _ in range(12)]).arrange_in_grid(rows=2, cols=6, buff=0.12)
-    bbox = card(batch.width + 0.4, batch.height + 0.35, VFTS)
-    bl = caps("one commit", size=10, color=VFTS, spacing=0.22).next_to(bbox, DOWN, buff=0.12)
-    bg = VGroup(bbox, batch, bl).move_to([-2.6, -1.6, 0])
-    batch.move_to(bbox)
-    f.play(FadeIn(bg), run_time=0.4)
-    f.play(bg.animate.move_to(vt.card.box.get_left() + LEFT * 0.1).scale(0.3).set_opacity(0), run_time=0.8)
-    bulk = pill("designed to load in batches", VFTS, size=10).next_to(vt, DOWN, buff=0.2)
-    f.play(FadeIn(bulk), run_time=0.3)
-    f.at(tk, "is best batched on its way into Vertica")
-    adv = rich(["A high-rate stream of single documents: ", ("batch it into Vertica", VFTS)], size=20,
-               weight=NORMAL).move_to([-2.2, -3.1, 0])
-    f.play(FadeIn(adv, shift=UP * 0.08), run_time=0.4)
+    f.play(FadeOut(VGroup(rows, fl, ms)), run_time=0.4)
+    f.head(["In batches: ", ("vfts writes more.", VFTS)], sub="32 clients · documents per second · 100 and 1,000 per request")
+    bk = [("enron", "b100", "Enron, 100"), ("enron", "b1000", "Enron, 1,000"), ("msmarco", "b100", "MS MARCO, 100"), ("msmarco", "b1000", "MS MARCO, 1,000")]
+    vmax = max(max(WRITES080[(d, b)]) for d, b, _ in bk)
+    bars = VGroup()
+    for i, (d, b, name) in enumerate(bk):
+        v, m = WRITES080[(d, b)]
+        y = 1.2 - i * 1.05
+        nm = body(name, size=17, color=WHITE_SOFT).move_to([-3.2, y, 0], aligned_edge=RIGHT)
+        bv = hbar(v, vmax, 6.6, VFTS, h=0.3, text=f"{v:,}", text_size=15).move_to([-3.0, y + 0.19, 0], aligned_edge=LEFT)
+        bm = hbar(m, vmax, 6.6, MONGO, h=0.3, text=f"{m:,}", text_size=15).move_to([-3.0, y - 0.19, 0], aligned_edge=LEFT)
+        fx = v / m
+        badge = num(f"{fx:.1f}×" if fx >= 1.05 else "level", size=18, color=AMBER).move_to([5.6, y, 0])
+        bars.add(VGroup(nm, bv, bm, badge))
+    blg = legend([("vfts (_bulk or --journal, the better)", VFTS), ("MongoDB insert", MONGO)], size=14).move_to([0, -3.2, 0])
+    f.play(FadeIn(blg), LaggedStart(*[AnimationGroup(FadeIn(r[0]), grow(r[1]), grow(r[2])) for r in bars[:2]], lag_ratio=0.3), run_time=1.0)
+    f.play(*[FadeIn(r[3], scale=1.3) for r in bars[:2]], run_time=0.4)
+    f.at(tk, "On the short web passages")
+    f.play(LaggedStart(*[AnimationGroup(FadeIn(r[0]), grow(r[1]), grow(r[2])) for r in bars[2:]], lag_ratio=0.3), run_time=1.0)
+    f.at(tk, "level with a hundred per request")
+    f.play(FadeIn(bars[2][3], scale=1.3), run_time=0.35)
+    f.at(tk, "two and a half times faster with a thousand")
+    f.play(FadeIn(bars[3][3], scale=1.3), run_time=0.35)
 
     # ---- the stored index: vfts smaller; the per-node copy ----
     f.at(tk, "The index V-F-T-S stores in the database", early=0.3)
@@ -130,23 +177,3 @@ def build(f, tk):
     f.play(FadeIn(lg[2]), _grow_series(g, 2), run_time=1.0)
     r = [BUILD["vfts"][s] / BUILD["mongo"][s] for s in SETS]
     f.sub(f"with the merge into one segment: MongoDB Search {min(r):.2f}× to {max(r):.1f}× sooner")
-
-    # ---- the document store: optional; reads by key 3-5x, a copy on disk ----
-    f.at(tk, "The document store is optional", early=0.3)
-    f.clear_stage(run_time=0.4)
-    f.head(["The document store: ", ("optional.", VFTS)], sub="--docs store | direct | input")
-    k1 = card(5.6, 2.6, VFTS).move_to([-3.1, -0.1, 0])
-    kh1 = caps("reads by key · 32 clients", size=11, color=VFTS, spacing=0.2).move_to(k1.box.get_top() + DOWN * 0.4)
-    lo = min(GET["direct"][s] / GET["mongo"][s] for s in SETS)
-    hi = max(GET["direct"][s] / GET["mongo"][s] for s in SETS)
-    kv1 = VGroup(num(f"{lo:.1f}× to {hi:.1f}×", size=40, color=WHITE_SOFT),
-                 body("vfts direct path against MongoDB", size=16, color=GRAY_TEXT)).arrange(DOWN, buff=0.2)
-    kv1.move_to(k1.get_center() + DOWN * 0.15)
-    f.at(tk, "reads by key three to almost five times")
-    f.play(FadeIn(k1), FadeIn(kh1), FadeIn(kv1, shift=UP * 0.1), run_time=0.6)
-    f.at(tk, "at the cost of a copy of the text on disk")
-    k2 = card(5.6, 2.6, GRAY_TEXT).move_to([3.1, -0.1, 0])
-    kh2 = caps("disk · Enron", size=11, color=GRAY_TEXT, spacing=0.2).move_to(k2.box.get_top() + DOWN * 0.4)
-    kv2 = two_col([("vfts document store", VFTS, f"{ENRON_DOCSTORE_MB} MB", WHITE_SOFT),
-                   ("MongoDB collection", MONGO, f"{ENRON_COLLECTION_MB} MB", WHITE_SOFT)], size=22).move_to(k2.get_center() + DOWN * 0.15)
-    f.play(FadeIn(k2), FadeIn(kh2), FadeIn(kv2, shift=UP * 0.1), run_time=0.6)
