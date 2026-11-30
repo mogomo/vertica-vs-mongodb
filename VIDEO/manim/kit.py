@@ -16,8 +16,8 @@ REPO = "github.com/mogomo/vertica-vs-mongodb"
 VFTS_REPO = "github.com/mogomo/vfts"
 HEAD_Y = 2.85             # the headline
 SUB_Y = 2.28              # the line under it
-LABEL_X = -FRAME_W / 2 + 0.7   # the scene label, bottom left
-LABEL_Y = -FRAME_H / 2 + 0.5
+LABEL_X = -FRAME_W / 2 + 0.95  # the scene label, bottom left
+LABEL_Y = -FRAME_H / 2 + 0.6
 
 
 def faded(m: Mobject, k: float) -> Mobject:

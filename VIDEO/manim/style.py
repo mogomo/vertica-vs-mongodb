@@ -22,8 +22,10 @@ from manim import *
 ROOT = Path(__file__).parent
 FONT_DIR = ROOT / "assets" / "fonts"
 
-config.frame_width = 16.0
-config.frame_height = 9.0
+# The scenes are laid out for 16 x 9 units; the frame is 8% larger, so every scene sits a little smaller
+# on screen, with more room to the edges (the same picture, scaled).
+config.frame_width = 16.0 * 1.08
+config.frame_height = 9.0 * 1.08
 FRAME_W = config.frame_width
 FRAME_H = config.frame_height
 
