@@ -78,7 +78,7 @@ def svg_bars(path, title, unit, groups, better, series):
             rows, lx = rows + 1, 16
         lx += w
     height = top + 18 * (rows - 1) + sum(len(keys) * (bar + gap) + ggap for _ in groups) + 40
-    vmax = max([v for _, g in groups for v in g.values() if v is not None] + [1e-9])
+    vmax = max([v for _, g in groups for v in g.values() if v is not None and not isinstance(v, str)] + [1e-9])
     scale = (width - left - right) / vmax
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{title}">',
          "<style>", ".bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.ax{stroke:#d9d8d4}",
@@ -102,7 +102,9 @@ def svg_bars(path, title, unit, groups, better, series):
         s.append(f'<text class="t1" x="{left - 10}" y="{y + (len(keys) * (bar + gap)) / 2 + 4}" font-size="12" text-anchor="end">{label}</text>')
         for e in keys:
             v = vals.get(e)
-            if v is not None:
+            if isinstance(v, str):      # a run that did not end: its reason instead of a bar
+                s.append(f'<text class="t2" x="{left + 4}" y="{y + bar - 3}" font-size="11">{v}</text>')
+            elif v is not None:
                 w = max(v * scale, 2)
                 s.append(f'<path class="{e}" d="M{left},{y} h{max(w - 4, 0)} a4,4 0 0 1 4,4 v{bar - 8} a4,4 0 0 1 -4,4 h{-max(w - 4, 0)} z"><title>{e}: {v}</title></path>')
                 s.append(f'<text class="t2" x="{left + w + 6}" y="{y + bar - 3}" font-size="11">{fmt(v, 2 if v < 10 else 1 if v < 100 else 0)}</text>')
@@ -166,6 +168,115 @@ def table(head, rows):
     out = ["| " + " | ".join(head) + " |", "|" + "|".join("---" if i == 0 else "---:" for i in range(len(head))) + "|"]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
+
+
+# bench/memlimit/run_memlimit.sh: the builds measured (MEM_VARIANT) and the budget levels; the rows of
+# variant "prefetch" (an earlier state of the 0.7.0 changes) are kept in the results, not reported
+MEM_SYSTEMS = [("vfts", "0.6.0", "vfts_d", "vfts 0.6.0"), ("vfts", "cache-advice", "vfts", "vfts 0.7.0"), ("mongo", None, "mongo", "MongoDB Search")]
+MEM_LEVELS = ["none", "1.0", "0.5", "0.25", "0.1"]
+
+
+def memlimit_section():
+    """Charts and tables of results/memlimit.jsonl; a run counts only without failed requests and
+    without a disk I/O timeout during it (a lost completion stalls a read for 30 s)."""
+    rows = jsonl("memlimit.jsonl")
+    # MongoDB on rebuilt search indexes (the home-ground write tests had left the MS MARCO index
+    # with deleted documents in 17 of 23 segments, 768 q/s instead of 1,251): its rows come from this file when present
+    fresh = jsonl("memlimit_mongo_fresh.jsonl")
+    if fresh:
+        rows = [x for x in rows if x["system"] != "mongo"] + fresh
+    # a run that did not end (its requests timed out): kept as such, shown as "did not finish"
+    dnf = {(x["system"], x.get("variant"), x["set"], x["level"], x["clients"]) for x in rows if x.get("completed") is False}
+    rows = [x for x in rows if x.get("completed") is not False and not x.get("errors") and not x.get("nvme_timeouts")]
+    for x in rows:   # the 0.7.0 rows were measured under the build's branch name; a rerun may say 0.7.0
+        if x.get("variant") == "0.7.0":
+            x["variant"] = "cache-advice"
+    if not rows:
+        return []
+
+    def get(system, variant, ds, level, clients):
+        hit = [x for x in rows if x["system"] == system and x.get("variant") == variant and x["set"] == ds
+               and x["level"] == level and x["clients"] == clients]
+        return hit[-1] if hit else None
+
+    def lvl(ds, level):
+        if level == "none":
+            return "unlimited"
+        r = next((x for x in rows if x["set"] == ds and x["level"] == level and x.get("budget_mb")), None)
+        return f"{float(level) * 100:.0f}% ({r['budget_mb']:,} MB)" if r else f"{float(level) * 100:.0f}%"
+
+    sets = [d for d in SETS if any(x["set"] == d for x in rows)]
+    series = [(key, name) for _, _, key, name in MEM_SYSTEMS]
+    md = ["## When the index does not fit in memory", "",
+          "Each system in its own memory cgroup without swap; the budget limits the file cache (the index pages it keeps in "
+          "memory) to a share of the vfts node cache of the collection (the larger index), for both systems the same bytes. "
+          "Each level starts cold. 32 clients: queries per second; 1 client: mean ms per query. "
+          "Held: the mean file cache during the 32-client run; read: MB read from disk during it.", ""]
+    for ds in sets:
+        head = ["Budget"]
+        for _, _, _, name in MEM_SYSTEMS:
+            head += [f"{name}, 32 clients (q/s)", f"{name}, 1 client (ms)", f"{name}, held / read (MB)"]
+        trs, groups = [], []
+        for level in MEM_LEVELS:
+            tr, g = [lvl(ds, level)], {}
+            for system, variant, key, _ in MEM_SYSTEMS:
+                a, b = get(system, variant, ds, level, 32), get(system, variant, ds, level, 1)
+                a_dnf = (system, variant, ds, level, 32) in dnf
+                tr += [fmt(a["qps_best"], 0) if a else "did not finish" if a_dnf else "-", fmt(b["client_ms"]["mean"], 2) if b else "-",
+                       f"{a['file_mb_mean']:,} / {a['read_mb']:,}" if a else "-"]
+                g[key] = a["qps_best"] if a else "did not finish" if a_dnf else None
+            if any(v is not None and not isinstance(v, str) for v in g.values()):
+                trs.append(tr)
+                groups.append((lvl(ds, level), g))
+        md += [f"### {NAMES[ds]}", "", table(head, trs), ""]
+        svg_bars(os.path.join(CHARTS, f"memlimit_{ds}.svg"), f"{NAMES[ds]}: search with less memory than the index, 32 clients",
+                 "queries per second at each file-cache budget, cold start", groups, "higher is better", series)
+    # what each system keeps in memory when nothing limits it
+    held = [(NAMES[ds], {key: (get(system, variant, ds, "none", 32) or {}).get("file_mb_mean") for system, variant, key, _ in MEM_SYSTEMS})
+            for ds in sets]
+    svg_bars(os.path.join(CHARTS, "memlimit_held.svg"), "Index pages in memory, no limit, 32 clients", "MB of file cache, mean during the run",
+             held, "lower is better", series)
+    return md
+
+
+def eon_split_section():
+    """results/eon_split.jsonl: one index larger than a node's memory on 3 Eon nodes: one node, replicated on three,
+    split over three (vfts 0.7.0). Split rows of earlier builds (no "build" label) are left out: a split row counts
+    only with the release build's label; single and replicated do not use the changed code."""
+    rows = jsonl("eon_split.jsonl")
+    if not rows:
+        return []
+    final = [x for x in rows if x["config"] != "split" or x.get("build") == "0.7.0-dictra"]
+    cfgs = [("single", "one node", "vfts_d"), ("replicated", "replicated on 3 nodes", "vfts_s"), ("split", "split over 3 nodes", "vfts")]
+
+    def get(cfg, c, pas):
+        hit = [x for x in final if x["config"] == cfg and x["clients"] == c and x["pass"] == pas]
+        return hit[-1] if hit else None
+    head = ["Configuration", "Clients", "first pass (q/s)", "second pass (q/s)", "second pass, median (s)",
+            "index in memory per node (MB)", "page faults per node, second pass"]
+    trs, groups = [], []
+    for c in (1, 6):
+        g = {}
+        for cfg, name, key in cfgs:
+            a, b = get(cfg, c, "first"), get(cfg, c, "second")
+            if not b:
+                continue
+            q = lambda r: r["requests"] / r["secs"] if r and r["secs"] else None
+            nodes = [n for n in b["nodes"] if n["index_resident_mb"] > 0] or b["nodes"][:1]
+            trs.append([name, str(c), fmt(q(a), 3) if a else "-", fmt(q(b), 3), fmt(sum(b["p50_ms"]) / len(b["p50_ms"]) / 1000, 1),
+                        " / ".join(f"{n['index_resident_mb']:,}" for n in nodes), " / ".join(f"{n['major_faults']:,}" for n in nodes)])
+            g[key] = round(q(b), 3)
+        if g:
+            groups.append((f"{c} client" + ("s" if c > 1 else ""), g))
+    if not trs:
+        return []
+    svg_bars(os.path.join(CHARTS, "eon_split.svg"), "MS MARCO 8 times on 3 Eon nodes (23.8 GB node cache, 12.5 GB of memory per node)",
+             "searches per second, second pass of 5 minutes", groups, "higher is better", [(k, n) for _, n, k in cfgs])
+    return ["## A split index (vfts 0.7.0, Eon)", "",
+            "One index larger than a node's memory (MS MARCO 8 times: 70.7 million passages, 23.8 GB of node cache; nodes of 2 cores "
+            "and about 12.5 GB of free memory, ~130 random reads per second). Per configuration: page cache emptied, the files each "
+            "node searches read once in order, then two passes of 5 minutes (q/s = answered requests / the pass's time).", "",
+            table(head, trs), ""]
 
 
 def main():
@@ -333,6 +444,9 @@ def main():
                           "mongo_text": mload(d, "text_index_log", "text_index_mb"), "es": S["elasticsearch"][d]}) for d in SETS],
              "lower is better", [("vfts", "vfts index, stored in the database"), ("vfts_d", "vfts node cache, the copy each node searches"),
                                  ("mongo", "MongoDB Search"), ("mongo_text", "MongoDB $text"), ("es", "Elasticsearch")])
+    # ---------------------------------------------------------------- the index does not fit in memory
+    md += memlimit_section()
+    md += eon_split_section()
     # the one-page card
     rr = lambda a, b: a / b if a and b else None
     tp_r = [rr(tp[d]["vfts"], tp[d]["mongo"]) for d in SETS]

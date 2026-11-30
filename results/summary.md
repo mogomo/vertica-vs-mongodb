@@ -149,3 +149,39 @@ MongoDB Search keeps no answers between requests, so it is compared with the eng
 | Wikipedia, Arabic | top 10, MongoDB Search vs vfts | same scores at every rank 28 of 30, same documents above the 10th score 28 |
 | Wikipedia, Arabic | top 10, MongoDB Search vs OpenSearch | same scores at every rank 28 of 30, same documents above the 10th score 29 |
 
+## When the index does not fit in memory
+
+Each system in its own memory cgroup without swap; the budget limits the file cache (the index pages it keeps in memory) to a share of the vfts node cache of the collection (the larger index), for both systems the same bytes. Each level starts cold. 32 clients: queries per second; 1 client: mean ms per query. Held: the mean file cache during the 32-client run; read: MB read from disk during it.
+
+### Enron
+
+| Budget | vfts 0.6.0, 32 clients (q/s) | vfts 0.6.0, 1 client (ms) | vfts 0.6.0, held / read (MB) | vfts 0.7.0, 32 clients (q/s) | vfts 0.7.0, 1 client (ms) | vfts 0.7.0, held / read (MB) | MongoDB Search, 32 clients (q/s) | MongoDB Search, 1 client (ms) | MongoDB Search, held / read (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| unlimited | 7,071 | 1.71 | 241 / 245 | 7,610 | 1.65 | 50 / 50 | 2,543 | 5.76 | 396 / 391 |
+| 100% (599 MB) | 6,939 | 1.75 | 210 / 230 | 7,397 | 1.61 | 33 / 35 | 2,596 | 5.54 | 389 / 310 |
+| 50% (300 MB) | 6,912 | 1.74 | 208 / 230 | 7,267 | 1.62 | 33 / 36 | 2,598 | 5.71 | 271 / 797 |
+| 25% (150 MB) | 6,931 | 1.70 | 134 / 771 | 7,242 | 1.70 | 33 / 36 | 72 | 20.60 | 150 / 327,059 |
+| 10% (60 MB) | 10 | 9.31 | 60 / 2,635,766 | 7,257 | 1.56 | 33 / 35 | did not finish | 166.73 | - |
+
+### MS MARCO
+
+| Budget | vfts 0.6.0, 32 clients (q/s) | vfts 0.6.0, 1 client (ms) | vfts 0.6.0, held / read (MB) | vfts 0.7.0, 32 clients (q/s) | vfts 0.7.0, 1 client (ms) | vfts 0.7.0, held / read (MB) | MongoDB Search, 32 clients (q/s) | MongoDB Search, 1 client (ms) | MongoDB Search, held / read (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| unlimited | 3,354 | 2.99 | 1,299 / 1,338 | 3,494 | 2.96 | 685 / 710 | 1,324 | 8.86 | 846 / 849 |
+| 100% (2,787 MB) | 3,552 | 3.12 | 1,220 / 1,321 | 3,599 | 2.97 | 625 / 695 | 1,447 | 8.83 | 795 / 721 |
+| 50% (1,394 MB) | 3,553 | 3.03 | 1,219 / 1,320 | 3,588 | 2.99 | 625 / 696 | 1,450 | 8.82 | 800 / 724 |
+| 25% (697 MB) | 830 | 4.13 | 690 / 43,452 | 3,518 | 3.12 | 627 / 833 | 1,371 | 10.35 | 684 / 3,490 |
+| 10% (279 MB) | 86 | 13.72 | 279 / 483,855 | 883 | 10.78 | 275 / 22,804 | 42 | 39.73 | 279 / 1,162,488 |
+
+## A split index (vfts 0.7.0, Eon)
+
+One index larger than a node's memory (MS MARCO 8 times: 70.7 million passages, 23.8 GB of node cache; nodes of 2 cores and about 12.5 GB of free memory, ~130 random reads per second). Per configuration: page cache emptied, the files each node searches read once in order, then two passes of 5 minutes (q/s = answered requests / the pass's time).
+
+| Configuration | Clients | first pass (q/s) | second pass (q/s) | second pass, median (s) | index in memory per node (MB) | page faults per node, second pass |
+|---|---:|---:|---:|---:|---:|---:|
+| one node | 1 | 0.024 | 0.066 | 13.5 | 12,466 | 42,451 |
+| split over 3 nodes | 1 | 0.027 | 0.085 | 9.2 | 9,180 / 9,180 / 9,180 | 33,464 / 33,267 / 33,221 |
+| one node | 6 | 0.067 | 0.222 | 29.7 | 12,557 | 96,208 |
+| replicated on 3 nodes | 6 | 0.170 | 0.489 | 8.1 | 12,435 / 12,315 / 12,048 | 75,937 / 90,860 / 95,618 |
+| split over 3 nodes | 6 | 0.067 | 0.251 | 25.8 | 9,460 / 9,460 / 9,460 | 66,439 / 66,516 / 66,508 |
+

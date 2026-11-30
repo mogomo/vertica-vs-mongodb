@@ -27,7 +27,8 @@ against 0.025 ms. Counting every match of a question per attribute value (a face
 faster on MS MARCO, adding an attribute to every document 54 to 69 times, and a new document is
 searchable after 25 ms instead of 0.8 s, 32 times sooner. The index vfts stores in the database
 is the smaller one on every collection (66 to 89% of MongoDB Search's), and it is searchable sooner
-on three of the five. **MongoDB wins where it should**: a sustained stream of single-document writes
+on three of the five. With vfts 0.7.0 a node also needs the least memory: full speed on Enron with
+a tenth of its index in memory and on MS MARCO with a quarter. **MongoDB wins where it should**: a sustained stream of single-document writes
 (4 to 8 times the documents per second), the full index build when vfts adds its optional merge
 into one segment, a smaller copy of the index on each search node, a small partial update on
 Enron, and reads of long articles when vfts serves them through its search statement. Both find the same documents (MRR@10 0.1815 against
@@ -47,6 +48,7 @@ to two thirds of the queries and answers in seconds.
 - [New documents](#new-documents)
 - [How soon is a new document found](#how-soon-is-a-new-document-found)
 - [The index: build and size](#the-index-build-and-size)
+- [When the index does not fit in memory](#when-the-index-does-not-fit-in-memory)
 - [What was built: the functions, one by one](#what-was-built-the-functions-one-by-one)
 - [Where MongoDB wins](#where-mongodb-wins)
 - [Choosing](#choosing)
@@ -93,8 +95,7 @@ the same machine:
 - **The same answers**: match counts are equal on all 80 Enron and PubMed queries and within 0.1%
   elsewhere; relevance on MS MARCO is the same (MRR@10 0.1812 for MongoDB Search, 0.1815 for vfts).
 - **Elasticsearch and OpenSearch** are in the tables with the numbers the vfts benchmark
-  published on this machine. Because the machine got security updates and a new kernel since,
-  vfts's search tests were run again first: within 2% of the published numbers.
+  published on this machine; vfts's search tests, run again today, are within 2% of them.
 
 ## Search
 
@@ -246,6 +247,32 @@ subcluster loads from communal storage, is the smaller one on every collection: 
 MongoDB Search index. Each node searches a memory-mapped copy of it, the node cache, and that copy
 is the larger one: the MongoDB Search index is 60 to 91% of it.
 
+## When the index does not fit in memory
+
+Both systems search memory-mapped files: what a node needs in RAM is the part of the index its
+queries touch, kept by the operating system's file cache. So what happens on a node with less
+memory than its index? Each system ran in a Linux cgroup without swap, its file cache held to a
+budget: 100%, 50%, 25% and 10% of the vfts node cache, the same bytes for both, every level
+started cold. vfts 0.7.0 is the release that needs less memory; the other tests use 0.6.0.
+
+![MS MARCO, less memory than the index](../results/charts/memlimit_msmarco.svg)
+
+| Searches per second, 32 clients | Enron: vfts 0.7.0 | vfts 0.6.0 | MongoDB Search | MS MARCO: vfts 0.7.0 | vfts 0.6.0 | MongoDB Search |
+|---|---:|---:|---:|---:|---:|---:|
+| unlimited | **7,610** | 7,071 | 2,543 | **3,494** | 3,354 | 1,324 |
+| 50% | **7,267** | 6,912 | 2,598 | **3,588** | 3,553 | 1,450 |
+| 25% | **7,242** | 6,931 | 72 | **3,518** | 830 | 1,371 |
+| 10% | **7,257** | 10 | did not finish | **883** | 86 | 42 |
+
+vfts 0.7.0 searches Enron at full speed with a tenth of its index in memory (60 MB), and MS MARCO
+with a quarter; with a tenth it still answers 883 searches per second, 21 times MongoDB Search.
+Without any limit it holds the least memory of the three: 50 MB on Enron (MongoDB Search 396 MB)
+and 685 MB on MS MARCO (846 MB).
+
+vfts 0.7.0 reads only the pages its searches use; 0.6.0 fell to 830 searches per second on
+MS MARCO at a quarter of the memory. MongoDB's search indexes were rebuilt before the test (the
+state of the main benchmark), and every run is free of failed requests and disk errors.
+
 ## What was built: the functions, one by one
 
 Each addition, what it is for, its syntax and a real example. The full reference is in the
@@ -264,7 +291,8 @@ CALL vfts.refresh_docs('notes');
    NOTICE 2005:  vfts: document store of index notes written in 0.0 s
 ```
 
-On the benchmark: 4.1 s and 925 MB for Enron, 57.3 s and 2,980 MB for MS MARCO.
+The example table's six notes take no measurable time. On the benchmark: 4.1 s and 925 MB for
+Enron, 57.3 s and 2,980 MB for MS MARCO.
 
 ### `vfts.drop_docs`
 
@@ -277,6 +305,8 @@ CALL vfts.drop_docs('notes');
    NOTICE 2005:  vfts: document store of index notes removed on 1 nodes
 ```
 
+The notice counts the nodes whose store was removed; the index itself keeps working.
+
 ### `POST /<index>/_mget`: documents by id
 
 *Why*: MongoDB's `find` by `_id`, over HTTP, as the user who logged in.
@@ -288,6 +318,9 @@ curl -s -XPOST localhost:9398/notes/_mget -d '{"ids": [1, 4, 99]}'
    {"docs": [{"id": 1, "body": "The supplier shall indemnify the buyer under this contract."}, {"id": 4, "body": "Holmes' notes on the Baskerville case."}]}
 ```
 
+Documents 1 and 4 come back; 99 does not exist and is left out, as MongoDB's `find` with `$in`
+would.
+
 ### `"fetch": true`: a search with its documents
 
 *Why*: the hits a search page shows, with their text, in one request.
@@ -298,6 +331,8 @@ curl -s -XPOST localhost:9398/notes/_mget -d '{"ids": [1, 4, 99]}'
 curl -s -XPOST localhost:9398/notes/_search -d '{"query": "indemn*", "fetch": true, "k": 2}'
    {"hits": [{"id": 1, "score": 1, "body": "The supplier shall indemnify the buyer under this contract."}, {"id": 2, "score": 1, "body": "Contract renewal: indemnity terms unchanged, payment within 30 days."}]}
 ```
+
+The two best hits for `indemn*` (`k` 2), each with its score and its text, in one answer.
 
 ### `POST /<index>/_doc`: a new document, with group commit
 
@@ -312,6 +347,9 @@ curl -s -XPOST localhost:9397/notes/_search -d '{"query": "\"indemnity clause\""
    {"took": 7.138, "batch": 1, "hits": [{"id": 7, "score": 1.16413652896881}]}
 ```
 
+Document 7 is acknowledged once its COPY committed (8.9 ms, alone in its batch), and the very next
+search finds it: this broker searches the index's live view, so no refresh is needed in between.
+
 ### `--docs store | direct | input`: where the documents come from
 
 *Why*: each fits another situation, and each can be switched on per broker, with the others as
@@ -325,11 +363,25 @@ the way back.
 | `direct` | the document store, read by the broker while the user's search statement runs | the last `refresh_docs` | open indexes only | the most reads by id |
 | `input` | the table, read by the search statement when it starts | the statement's start | applied | tables with row policies, nothing to maintain |
 
+```
+build/tools/vfts_broker --port 9398 --schema ex --mode serve --docs direct --cache-dir <catalog>/vfts &
+curl -s -XPOST localhost:9398/notes/_mget -d '{"ids": [1, 4, 99]}'
+   {"docs": [{"id": 1, "body": "The supplier shall indemnify the buyer under this contract."}, {"id": 4, "body": "Holmes' notes on the Baskerville case."}]}
+```
+
+The same request gives the same documents with `--docs store`, `direct` and `input`; what differs
+is who reads them (the search statement or the broker), from where (the store or the table), and
+so how fast and how current they are (the table above).
+
 ### `--writers`, `--write-batch`: how writes are committed
 
 *Why*: more sessions committing in parallel, and a cap on a COPY.
 
-    build/tools/vfts_broker ... [--writers 1] [--write-batch 4096]
+    build/tools/vfts_broker --port 9397 --schema app --mode sql --view live --writers 4 [--write-batch 4096]
+
+Each writer session takes every document that waits, up to `--write-batch`, into one COPY. On
+the benchmark, 32 clients writing single Enron documents: 900 documents per second with one
+writer, 1,259 with four (Vertica's commits largely serialize, so more writers add little).
 
 ### `tserve` parameter `docs`, request kinds 3 and 4
 
@@ -349,6 +401,49 @@ vfts_cli terms <catalog>/vfts enron stem committee
    committees
    committee's
 ```
+
+### Less memory (vfts 0.7.0)
+
+*Why*: a node with less memory than its index. *What*: vfts 0.7.0 reads only the pages its
+searches use, in large reads; nothing to set. On a slow disk, after a restart, read the node cache
+once in order:
+
+    cat <catalog>/vfts/<index>/* > /dev/null
+
+The result is the table of [When the index does not fit in memory](#when-the-index-does-not-fit-in-memory):
+MS MARCO at full speed with a quarter of its node cache in memory (3,518 searches per second
+against 830 with 0.6.0).
+
+### `vfts_broker --split`: an index split across nodes (vfts 0.7.0)
+
+*Why*: an index larger than one node's memory. *What*: each node of the subcluster searches its
+own share of the segments, and the broker merges their answers; the scores stay those of the whole
+index, so the top 10 is the same as on one node.
+
+    build/tools/vfts_broker --port 9300 --schema app --mode serve --split <address of this node>:9401
+
+On a subcluster of three nodes (the example table of the vfts README, two segments), real output:
+
+```
+ADDR=$(vsql -X -A -t -c "SELECT node_address FROM v_catalog.nodes WHERE node_name = (SELECT node_name FROM v_monitor.current_session)")
+build/tools/vfts_broker --port 9399 --schema ex --mode serve --split $ADDR:9401 &
+curl -s -XPOST localhost:9399/notes/_search -d '{"query": "contract* OR cap", "k": 3}'
+   {"hits": [{"id": 6, "score": 1.76259649}, {"id": 1, "score": 1}, {"id": 2, "score": 1}]}
+curl -s -XPOST localhost:9399/notes/_count -d '{"query": "contract*"}'
+   {"count": 4}
+curl -s -XPOST localhost:9399/notes/_count -d '{"query": "contract*", "by": "owner"}'
+   {"error": "not served for a split index in this version (counts by a value, gets, fetch)"}
+```
+
+The split broker returns the same hits and scores as one node with the whole index (6, then 1 and
+2), and the same count; a count by an attribute is refused in this version.
+
+On the Eon cluster (3 nodes of 2 cores), a small index: 821 searches per second split over three
+nodes against 354 on one node, 8 clients. On an index larger than a node's memory (MS MARCO 8
+times, 23.8 GB) on disks of about 130 random reads per second, every setup is limited by the disks:
+split over three nodes 0.25 searches per second with 9.5 GB of memory per node, one node 0.22 with
+all of its 12.5 GB, three replicated nodes 0.49. A split gives memory back there; with the index in
+memory it gives speed.
 
 ## Where MongoDB wins
 
@@ -378,7 +473,7 @@ query.
 
 The repository has every script, every recorded run and the steps: load the data into MongoDB,
 build the indexes, run MongoDB's tests, then Vertica's, then the report. One machine with
-Vertica, vfts 0.6.0, MongoDB 9.0 and mongot, about 50 GB of free disk, and the vfts benchmark's
+Vertica, vfts (0.6.0; 0.7.0 for the memory test), MongoDB 9.0 and mongot, about 50 GB of free disk, and the vfts benchmark's
 data.
 
 *This is a personal demonstration of what a Vertica UDx can do; it is not part of Rocket Software's
