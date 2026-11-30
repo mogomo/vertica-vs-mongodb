@@ -10,7 +10,7 @@ def column(ver, color, items, x):
     cards = VGroup()
     for title, line in items:
         t = bold(title, size=17, color=WHITE_SOFT)
-        code = code_card([line], color=color, size=13, w=3.9)
+        code = code_card([line], color=color, size=13, w=3.7)
         cards.add(VGroup(t, code).arrange(DOWN, buff=0.12, aligned_edge=LEFT))
     cards.arrange(DOWN, buff=0.28, aligned_edge=LEFT).next_to(head, DOWN, buff=0.3)
     cards.set_x(x)
@@ -20,15 +20,15 @@ def column(ver, color, items, x):
 
 
 def build(f, tk):
-    f.head(["Three versions, ", ("from this comparison.", VFTS)], sub="each documented with its syntax and a complete example")
+    f.head(["Three versions, ", ("from this comparison.", VFTS)], sub="vfts 0.6, 0.7 and 0.8")
     c6 = column("0.6", TEAL, [("Document store", [("CALL", VIOLET), " vfts.refresh_docs(", ("'notes'", STR), ");"]),
                               ("Serving documents", ["--docs ", ("store", VFTS), " | ", ("direct", TEAL), " | ", ("input", VIOLET)]),
-                              ("HTTP writes", [("POST", AMBER), " /notes/_doc"])], -4.3)
+                              ("HTTP writes", [("POST", AMBER), " /notes/_doc"])], -4.45)
     c7 = column("0.7", VFTS, [("Less memory", [("# nothing to set", GRAY_TEXT)]),
                               ("A split index", ["split_nodes=", ("'n1,n2,n3'", STR)]),
-                              ("Split through HTTP", ["vfts_broker --split ", ("addr:port", STR)])], 0.0)
+                              ("Split through HTTP", ["--split ", ("addr:port", STR)])], 0.0)
     c8 = column("0.8", AMBER, [("Writes in batches", [("POST", AMBER), " /notes/_bulk"]),
-                               ("Acknowledged from a journal", ["vfts_broker --journal ", ("/var/lib/vfts_journal", STR)])], 4.3)
+                               ("Acknowledged from a journal", ["--journal ", ("/var/lib/vfts_journal", STR)])], 4.45)
     f.at(tk, "Version zero point six")
     f.play(FadeIn(c6.head, shift=DOWN * 0.1), LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in c6.cards], lag_ratio=0.35), run_time=1.2)
     f.at(tk, "Version zero point seven")

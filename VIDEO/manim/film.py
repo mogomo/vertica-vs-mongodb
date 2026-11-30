@@ -66,7 +66,7 @@ MODULES = {"01": "t01_mongodb", "02": "t02_vertica", "03": "t03_comparison", "04
            "09": "t09_memory", "10": "t09_mongo", "11": "t10_added", "12": "t11_summary", "13": "t12_github"}
 
 # parts rendered in parallel (render.sh); cut where the stage is empty after a take
-PARTS = [["01"], ["02"], ["03"], ["04"], ["05"], ["06"], ["07"], ["08"], ["09"], ["10"], ["11", "12"]]
+PARTS = [["01"], ["02"], ["03"], ["04"], ["05"], ["06"], ["07"], ["08"], ["09"], ["10"], ["11"], ["12", "13"]]
 
 
 def cut_after(t: dict, tid: str) -> float:

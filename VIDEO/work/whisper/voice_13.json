@@ -1,0 +1,466 @@
+{
+ "transcription": [
+  {
+   "timestamps": {
+    "from": "00:00:00,000",
+    "to": "00:00:00,070"
+   },
+   "offsets": {
+    "from": 0,
+    "to": 70
+   },
+   "text": ""
+  },
+  {
+   "timestamps": {
+    "from": "00:00:00,070",
+    "to": "00:00:00,230"
+   },
+   "offsets": {
+    "from": 70,
+    "to": 230
+   },
+   "text": " All"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:00,230",
+    "to": "00:00:01,030"
+   },
+   "offsets": {
+    "from": 230,
+    "to": 1030
+   },
+   "text": " scripts,"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:01,030",
+    "to": "00:00:01,210"
+   },
+   "offsets": {
+    "from": 1030,
+    "to": 1210
+   },
+   "text": " raw"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:01,210",
+    "to": "00:00:01,770"
+   },
+   "offsets": {
+    "from": 1210,
+    "to": 1770
+   },
+   "text": " results"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:01,770",
+    "to": "00:00:02,020"
+   },
+   "offsets": {
+    "from": 1770,
+    "to": 2020
+   },
+   "text": " and"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:02,020",
+    "to": "00:00:02,550"
+   },
+   "offsets": {
+    "from": 2020,
+    "to": 2550
+   },
+   "text": " charts"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:02,550",
+    "to": "00:00:02,800"
+   },
+   "offsets": {
+    "from": 2550,
+    "to": 2800
+   },
+   "text": " are"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:02,800",
+    "to": "00:00:03,200"
+   },
+   "offsets": {
+    "from": 2800,
+    "to": 3200
+   },
+   "text": " published"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:03,200",
+    "to": "00:00:03,410"
+   },
+   "offsets": {
+    "from": 3200,
+    "to": 3410
+   },
+   "text": " on"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:03,410",
+    "to": "00:00:04,150"
+   },
+   "offsets": {
+    "from": 3410,
+    "to": 4150
+   },
+   "text": " GitHub"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:04,150",
+    "to": "00:00:04,170"
+   },
+   "offsets": {
+    "from": 4150,
+    "to": 4170
+   },
+   "text": " in"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:04,170",
+    "to": "00:00:04,320"
+   },
+   "offsets": {
+    "from": 4170,
+    "to": 4320
+   },
+   "text": " the"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:04,320",
+    "to": "00:00:05,200"
+   },
+   "offsets": {
+    "from": 4320,
+    "to": 5200
+   },
+   "text": " repository"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:05,200",
+    "to": "00:00:05,760"
+   },
+   "offsets": {
+    "from": 5200,
+    "to": 5760
+   },
+   "text": " Vertica"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:05,760",
+    "to": "00:00:06,240"
+   },
+   "offsets": {
+    "from": 5760,
+    "to": 6240
+   },
+   "text": " vs"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:06,240",
+    "to": "00:00:07,440"
+   },
+   "offsets": {
+    "from": 6240,
+    "to": 7440
+   },
+   "text": " MongoDB,"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:07,440",
+    "to": "00:00:08,200"
+   },
+   "offsets": {
+    "from": 7440,
+    "to": 8200
+   },
+   "text": " together"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:08,200",
+    "to": "00:00:08,570"
+   },
+   "offsets": {
+    "from": 8200,
+    "to": 8570
+   },
+   "text": " with"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:08,570",
+    "to": "00:00:08,930"
+   },
+   "offsets": {
+    "from": 8570,
+    "to": 8930
+   },
+   "text": " VFTS"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:08,930",
+    "to": "00:00:09,580"
+   },
+   "offsets": {
+    "from": 8930,
+    "to": 9580
+   },
+   "text": " version"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:09,580",
+    "to": "00:00:10,610"
+   },
+   "offsets": {
+    "from": 9580,
+    "to": 10610
+   },
+   "text": " 0.8,"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:10,610",
+    "to": "00:00:10,720"
+   },
+   "offsets": {
+    "from": 10610,
+    "to": 10720
+   },
+   "text": " so"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:10,720",
+    "to": "00:00:11,000"
+   },
+   "offsets": {
+    "from": 10720,
+    "to": 11000
+   },
+   "text": " every"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:11,000",
+    "to": "00:00:11,370"
+   },
+   "offsets": {
+    "from": 11000,
+    "to": 11370
+   },
+   "text": " number"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:11,370",
+    "to": "00:00:11,590"
+   },
+   "offsets": {
+    "from": 11370,
+    "to": 11590
+   },
+   "text": " in"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:11,590",
+    "to": "00:00:11,740"
+   },
+   "offsets": {
+    "from": 11590,
+    "to": 11740
+   },
+   "text": " this"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:11,740",
+    "to": "00:00:12,080"
+   },
+   "offsets": {
+    "from": 11740,
+    "to": 12080
+   },
+   "text": " video"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:12,080",
+    "to": "00:00:12,280"
+   },
+   "offsets": {
+    "from": 12080,
+    "to": 12280
+   },
+   "text": " can"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:12,280",
+    "to": "00:00:12,400"
+   },
+   "offsets": {
+    "from": 12280,
+    "to": 12400
+   },
+   "text": " be"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:12,400",
+    "to": "00:00:13,110"
+   },
+   "offsets": {
+    "from": 12400,
+    "to": 13110
+   },
+   "text": " reproduced"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:13,110",
+    "to": "00:00:13,200"
+   },
+   "offsets": {
+    "from": 13110,
+    "to": 13200
+   },
+   "text": " on"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:13,200",
+    "to": "00:00:13,440"
+   },
+   "offsets": {
+    "from": 13200,
+    "to": 13440
+   },
+   "text": " your"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:13,440",
+    "to": "00:00:13,760"
+   },
+   "offsets": {
+    "from": 13440,
+    "to": 13760
+   },
+   "text": " own"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:13,760",
+    "to": "00:00:14,640"
+   },
+   "offsets": {
+    "from": 13760,
+    "to": 14640
+   },
+   "text": " hardware."
+  },
+  {
+   "timestamps": {
+    "from": "00:00:14,640",
+    "to": "00:00:14,790"
+   },
+   "offsets": {
+    "from": 14640,
+    "to": 14790
+   },
+   "text": " We"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:14,790",
+    "to": "00:00:15,470"
+   },
+   "offsets": {
+    "from": 14790,
+    "to": 15470
+   },
+   "text": " recommend"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:15,470",
+    "to": "00:00:15,850"
+   },
+   "offsets": {
+    "from": 15470,
+    "to": 15850
+   },
+   "text": " doing"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:15,850",
+    "to": "00:00:16,380"
+   },
+   "offsets": {
+    "from": 15850,
+    "to": 16380
+   },
+   "text": " exactly"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:16,380",
+    "to": "00:00:16,680"
+   },
+   "offsets": {
+    "from": 16380,
+    "to": 16680
+   },
+   "text": " that"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:16,680",
+    "to": "00:00:17,130"
+   },
+   "offsets": {
+    "from": 16680,
+    "to": 17130
+   },
+   "text": " before"
+  },
+  {
+   "timestamps": {
+    "from": "00:00:17,130",
+    "to": "00:00:17,760"
+   },
+   "offsets": {
+    "from": 17130,
+    "to": 17760
+   },
+   "text": " choosing."
+  }
+ ]
+}

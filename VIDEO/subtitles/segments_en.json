@@ -1,808 +1,933 @@
 {
  "takes": {
   "01": {
-   "start": 20.933333333333334,
-   "end": 64.81906233333333,
-   "chapter_at": 17.533333333333335
+   "start": 19.333333333333332,
+   "end": 63.219062333333326,
+   "chapter_at": 15.933333333333334
   },
   "02": {
-   "start": 66.61666666666666,
-   "end": 106.32279166666666,
+   "start": 65.01666666666667,
+   "end": 104.72279166666667,
    "chapter_at": null
   },
   "03": {
-   "start": 112.21666666666667,
-   "end": 164.90566666666666,
-   "chapter_at": 108.81666666666666
+   "start": 110.61666666666666,
+   "end": 163.30566666666667,
+   "chapter_at": 107.21666666666667
   },
   "04": {
-   "start": 170.6,
-   "end": 226.162458,
-   "chapter_at": 167.2
+   "start": 169.0,
+   "end": 224.562458,
+   "chapter_at": 165.6
   },
   "05": {
-   "start": 228.16666666666666,
-   "end": 264.52912466666663,
+   "start": 226.56666666666666,
+   "end": 262.92912466666667,
    "chapter_at": null
   },
   "06": {
-   "start": 266.3333333333333,
-   "end": 319.3357913333333,
+   "start": 264.73333333333335,
+   "end": 317.73579133333334,
    "chapter_at": null
   },
   "07": {
-   "start": 321.3333333333333,
-   "end": 366.0811043333333,
+   "start": 319.73333333333335,
+   "end": 364.48110433333335,
    "chapter_at": null
   },
   "08": {
-   "start": 368.0833333333333,
-   "end": 398.9339583333333,
+   "start": 366.48333333333335,
+   "end": 397.3339583333333,
    "chapter_at": null
   },
   "09": {
-   "start": 404.8333333333333,
-   "end": 475.5206873333333,
-   "chapter_at": 401.43333333333334
-  },
-  "10": {
-   "start": 477.51666666666665,
-   "end": 516.1256666666667,
+   "start": 399.3333333333333,
+   "end": 457.3774163333333,
    "chapter_at": null
   },
+  "10": {
+   "start": 463.28333333333336,
+   "end": 540.9976253333334,
+   "chapter_at": 459.8833333333333
+  },
   "11": {
-   "start": 522.0333333333333,
-   "end": 556.2276253333333,
-   "chapter_at": 518.6333333333333
+   "start": 543.0,
+   "end": 576.149396,
+   "chapter_at": null
   },
   "12": {
-   "start": 558.6333333333333,
-   "end": 575.1427293333334,
+   "start": 582.45,
+   "end": 641.1993960000001,
+   "chapter_at": 579.05
+  },
+  "13": {
+   "start": 642.4,
+   "end": 660.189396,
    "chapter_at": null
   }
  },
- "c0": 17.53918733333319,
- "end_card": 576.0427293333333,
- "end_bumper": 581.6427293333334,
- "disclaimer": 584.8427293333334,
- "total": 591.8427293333334,
+ "c0": 15.939728999999943,
+ "end_card": 661.089396,
+ "end_bumper": 666.689396,
+ "disclaimer": 669.889396,
+ "total": 676.889396,
  "segments": [
   {
    "take": "01",
-   "start": 21.003,
-   "end": 24.233,
+   "start": 19.403,
+   "end": 22.633,
    "en": "MongoDB is the leading document database."
   },
   {
    "take": "01",
-   "start": 24.233,
-   "end": 28.133,
+   "start": 22.633,
+   "end": 26.533,
    "en": "Each record is a JSON-like document with a flexible schema,"
   },
   {
    "take": "01",
-   "start": 28.133,
-   "end": 30.933,
+   "start": 26.533,
+   "end": 29.333,
    "en": "and the primary access path is the key:"
   },
   {
    "take": "01",
-   "start": 30.933,
-   "end": 35.133,
+   "start": 29.333,
+   "end": 33.533,
    "en": "an application writes a document and reads it back by its identifier,"
   },
   {
    "take": "01",
-   "start": 35.133,
-   "end": 37.733,
+   "start": 33.533,
+   "end": 36.133,
    "en": "typically in well under a millisecond."
   },
   {
    "take": "01",
-   "start": 37.814,
-   "end": 41.433,
+   "start": 36.214,
+   "end": 39.833,
    "en": "Fast key-value access, fast single-document writes,"
   },
   {
    "take": "01",
-   "start": 41.433,
-   "end": 43.933,
+   "start": 39.833,
+   "end": 42.333,
    "en": "and a schema that follows the application:"
   },
   {
    "take": "01",
-   "start": 43.933,
-   "end": 50.633,
+   "start": 42.333,
+   "end": 49.033,
    "en": "that combination is why MongoDB is so often the operational store behind web and mobile applications."
   },
   {
    "take": "01",
-   "start": 51.025,
-   "end": 54.233,
+   "start": 49.425,
+   "end": 52.633,
    "en": "Since version eight point two, MongoDB Search,"
   },
   {
    "take": "01",
-   "start": 54.356,
-   "end": 57.733,
+   "start": 52.756,
+   "end": 56.133,
    "en": "the Lucene-based engine that was previously limited to Atlas,"
   },
   {
    "take": "01",
-   "start": 57.733,
-   "end": 61.433,
+   "start": 56.133,
+   "end": 59.833,
    "en": "is also available in the self-managed Community Edition."
   },
   {
    "take": "01",
-   "start": 61.433,
-   "end": 64.733,
+   "start": 59.833,
+   "end": 63.133,
    "en": "It runs as a separate process beside the database."
   },
   {
    "take": "02",
-   "start": 66.677,
-   "end": 72.917,
+   "start": 65.077,
+   "end": 71.317,
    "en": "Vertica is a columnar, massively parallel SQL database, designed for analytics:"
   },
   {
    "take": "02",
-   "start": 72.917,
-   "end": 78.957,
+   "start": 71.317,
+   "end": 77.357,
    "en": "large scans, joins and aggregations across billions of rows, spread over many nodes."
   },
   {
    "take": "02",
-   "start": 78.987,
-   "end": 81.797,
+   "start": 77.387,
+   "end": 80.197,
    "en": "It is also extensible at the engine level."
   },
   {
    "take": "02",
-   "start": 81.978,
-   "end": 87.647,
+   "start": 80.378,
+   "end": 86.047,
    "en": "User-defined extensions, written in C++, run inside the database process,"
   },
   {
    "take": "02",
-   "start": 87.714,
-   "end": 92.547,
+   "start": 86.114,
+   "end": 90.947,
    "en": "in parallel on every node, under the same security model."
   },
   {
    "take": "02",
-   "start": 92.213,
-   "end": 94.857,
-   "en": "V-F-T-S is such an extension."
+   "start": 90.947,
+   "end": 93.257,
+   "en": "VFTS is such an extension."
   },
   {
    "take": "02",
-   "start": 94.857,
-   "end": 100.567,
+   "start": 93.257,
+   "end": 98.967,
    "en": "It adds full-text search to Vertica: BM25 ranking, phrases, proximity,"
   },
   {
    "take": "02",
-   "start": 100.567,
-   "end": 106.537,
+   "start": 98.967,
+   "end": 104.937,
    "en": "prefixes and fuzzy matching, queried from SQL or over HTTP."
   },
   {
    "take": "03",
-   "start": 112.757,
-   "end": 118.117,
-   "en": "V-F-T-S has been benchmarked before, against Elasticsearch and OpenSearch,"
+   "start": 110.657,
+   "end": 116.517,
+   "en": "VFTS has been benchmarked before, against Elasticsearch and OpenSearch,"
   },
   {
    "take": "03",
-   "start": 118.117,
-   "end": 120.217,
+   "start": 116.517,
+   "end": 118.617,
    "en": "on the same hardware and data."
   },
   {
    "take": "03",
-   "start": 120.217,
-   "end": 121.767,
+   "start": 118.617,
+   "end": 120.167,
    "en": "It returned the same results,"
   },
   {
    "take": "03",
-   "start": 121.767,
-   "end": 125.897,
+   "start": 120.167,
+   "end": 124.297,
    "en": "and handled more queries per second on all five test collections,"
   },
   {
    "take": "03",
-   "start": 125.897,
-   "end": 128.272,
+   "start": 124.297,
+   "end": 126.672,
    "en": "by ten percent to a factor of two."
   },
   {
    "take": "03",
-   "start": 128.457,
-   "end": 133.437,
+   "start": 126.857,
+   "end": 131.837,
    "en": "With MongoDB Search now in the Community Edition, MongoDB was the next comparison,"
   },
   {
    "take": "03",
-   "start": 133.437,
-   "end": 139.217,
+   "start": 131.837,
+   "end": 137.617,
    "en": "and a demanding one, because the tests here are the workloads MongoDB is chosen for:"
   },
   {
    "take": "03",
-   "start": 139.454,
-   "end": 145.737,
+   "start": 137.854,
+   "end": 144.137,
    "en": "search in an operational store, returning documents, lookups by key, filtering, writes,"
   },
   {
    "take": "03",
-   "start": 145.737,
-   "end": 148.217,
+   "start": 144.137,
+   "end": 146.617,
    "en": "and how quickly new data becomes searchable."
   },
   {
    "take": "03",
-   "start": 148.447,
-   "end": 153.217,
+   "start": 146.847,
+   "end": 151.617,
    "en": "Both systems ran on the same machine, one at a time, with the same five collections,"
   },
   {
    "take": "03",
-   "start": 153.217,
-   "end": 158.257,
+   "start": 151.617,
+   "end": 156.657,
    "en": "from half a million emails to nearly nine million web passages, the same queries,"
   },
   {
    "take": "03",
-   "start": 158.257,
-   "end": 160.217,
+   "start": 156.657,
+   "end": 158.617,
    "en": "and a native client for each."
   },
   {
    "take": "03",
-   "start": 160.217,
-   "end": 165.217,
+   "start": 158.617,
+   "end": 163.617,
    "en": "Result quality was checked first, and was effectively identical."
   },
   {
    "take": "04",
-   "start": 170.65,
-   "end": 173.06,
+   "start": 169.05,
+   "end": 171.46,
    "en": "With thirty-two concurrent clients,"
   },
   {
    "take": "04",
-   "start": 172.514,
-   "end": 182.48,
-   "en": "V-F-T-S handled between two point seven and four point nine times as many queries per second as MongoDB Search across the five collections."
+   "start": 171.46,
+   "end": 180.88,
+   "en": "VFTS handled between two point seven and four point nine times as many queries per second as MongoDB Search across the five collections."
   },
   {
    "take": "04",
-   "start": 183.22,
-   "end": 187.693,
+   "start": 181.62,
+   "end": 186.093,
    "en": "On Hebrew Wikipedia, that is about twenty thousand against four and a half thousand."
   },
   {
    "take": "04",
-   "start": 187.96,
-   "end": 193.588,
-   "en": "With a single client, mean latency was under three milliseconds for V-F-T-S,"
+   "start": 186.36,
+   "end": 191.78,
+   "en": "With a single client, mean latency was under three milliseconds for VFTS,"
   },
   {
    "take": "04",
-   "start": 193.38,
-   "end": 196.94,
+   "start": 191.78,
+   "end": 195.34,
    "en": "and between three and nine for MongoDB Search."
   },
   {
    "take": "04",
-   "start": 197.51,
-   "end": 199.3,
+   "start": 195.91,
+   "end": 197.7,
    "en": "The main reason is architectural."
   },
   {
    "take": "04",
-   "start": 200.15,
-   "end": 204.18,
+   "start": 198.55,
+   "end": 202.58,
    "en": "MongoDB Search uses the same Lucene library as Elasticsearch,"
   },
   {
    "take": "04",
-   "start": 204.42,
-   "end": 208.8,
+   "start": 202.82,
+   "end": 207.2,
    "en": "but each query passes from the database to the search process and back."
   },
   {
    "take": "04",
-   "start": 208.462,
-   "end": 213.5,
-   "en": "V-F-T-S evaluates the query inside the database process."
+   "start": 207.86,
+   "end": 211.9,
+   "en": "VFTS evaluates the query inside the database process."
   },
   {
    "take": "04",
-   "start": 214.16,
-   "end": 219.36,
+   "start": 212.56,
+   "end": 217.76,
    "en": "MongoDB's older built-in text index is not a practical alternative for this workload:"
   },
   {
    "take": "04",
-   "start": 219.36,
-   "end": 223.44,
+   "start": 217.76,
+   "end": 221.84,
    "en": "it can express only a third to two thirds of the test queries,"
   },
   {
    "take": "04",
-   "start": 223.44,
-   "end": 225.86,
+   "start": 221.84,
+   "end": 224.26,
    "en": "and takes up to three seconds per query."
   },
   {
    "take": "05",
-   "start": 228.227,
-   "end": 233.027,
+   "start": 226.627,
+   "end": 231.427,
    "en": "A typical search page returns the matching documents, not only their identifiers."
   },
   {
    "take": "05",
-   "start": 233.647,
-   "end": 236.847,
+   "start": 232.047,
+   "end": 235.247,
    "en": "MongoDB does this in a single aggregation pipeline."
   },
   {
    "take": "05",
-   "start": 237.327,
-   "end": 242.947,
-   "en": "For this comparison, V-F-T-S version zero point six adds a document store:"
+   "start": 235.727,
+   "end": 241.347,
+   "en": "For this comparison, VFTS version zero point six adds a document store:"
   },
   {
    "take": "05",
-   "start": 242.947,
-   "end": 248.427,
+   "start": 241.347,
+   "end": 246.827,
    "en": "the text of every document, in identifier order, memory-mapped on each node."
   },
   {
    "take": "05",
-   "start": 248.934,
-   "end": 251.387,
+   "start": 247.334,
+   "end": 249.787,
    "en": "Returning the top ten results with their documents,"
   },
   {
    "take": "05",
-   "start": 251.179,
-   "end": 256.587,
-   "en": "V-F-T-S was one point six to five times faster than MongoDB."
+   "start": 250.347,
+   "end": 254.987,
+   "en": "VFTS was one point six to five times faster than MongoDB."
   },
   {
    "take": "05",
-   "start": 257.277,
-   "end": 259.387,
+   "start": 255.677,
+   "end": 257.787,
    "en": "On the nine-million-passage collection,"
   },
   {
    "take": "05",
-   "start": 259.41,
-   "end": 262.657,
+   "start": 257.81,
+   "end": 261.057,
    "en": "that is about three and a half thousand requests per second,"
   },
   {
    "take": "05",
-   "start": 262.657,
-   "end": 263.437,
+   "start": 261.057,
+   "end": 261.837,
    "en": "against fewer than seven hundred."
   },
   {
    "take": "06",
-   "start": 266.393,
-   "end": 271.213,
+   "start": 264.793,
+   "end": 269.613,
    "en": "Reading a single document by its key is MongoDB's core operation,"
   },
   {
    "take": "06",
-   "start": 271.213,
-   "end": 275.723,
+   "start": 269.613,
+   "end": 274.123,
    "en": "and it performs it well: about a quarter of a million reads per second,"
   },
   {
    "take": "06",
-   "start": 275.723,
-   "end": 277.973,
+   "start": 274.123,
+   "end": 276.373,
    "en": "at twenty-five microseconds each."
   },
   {
    "take": "06",
-   "start": 277.973,
-   "end": 281.293,
+   "start": 276.373,
+   "end": 279.693,
    "en": "This is not a natural workload for a column store."
   },
   {
    "take": "06",
-   "start": 281.337,
-   "end": 286.653,
+   "start": 279.737,
+   "end": 285.053,
    "en": "Through SQL, a single-row lookup in Vertica takes five to eighteen milliseconds."
   },
   {
    "take": "06",
-   "start": 286.637,
-   "end": 293.613,
-   "en": "V-F-T-S addresses this with a direct path."
+   "start": 285.703,
+   "end": 292.013,
+   "en": "VFTS addresses this with a direct path."
   },
   {
    "take": "06",
-   "start": 294.233,
-   "end": 299.613,
+   "start": 292.633,
+   "end": 298.013,
    "en": "Its HTTP front end reads the document store itself, as of its last refresh,"
   },
   {
    "take": "06",
-   "start": 299.613,
-   "end": 302.533,
+   "start": 298.013,
+   "end": 300.933,
    "en": "and only while the user's own Vertica session is open,"
   },
   {
    "take": "06",
-   "start": 302.533,
-   "end": 305.293,
+   "start": 300.933,
+   "end": 303.693,
    "en": "which keeps Vertica's authorization in place."
   },
   {
    "take": "06",
-   "start": 305.883,
-   "end": 306.333,
+   "start": 304.283,
+   "end": 304.733,
    "en": "On that path,"
   },
   {
    "take": "06",
-   "start": 306.195,
-   "end": 312.543,
-   "en": "V-F-T-S served between three quarters of a million and one and a quarter million reads per second,"
+   "start": 304.733,
+   "end": 310.943,
+   "en": "VFTS served between three quarters of a million and one and a quarter million reads per second,"
   },
   {
    "take": "06",
-   "start": 312.543,
-   "end": 315.433,
+   "start": 310.943,
+   "end": 313.833,
    "en": "at eleven to seventeen microseconds each:"
   },
   {
    "take": "06",
-   "start": 315.535,
-   "end": 319.293,
+   "start": 313.935,
+   "end": 317.693,
    "en": "three to almost five times MongoDB's throughput."
   },
   {
    "take": "07",
-   "start": 321.403,
-   "end": 325.793,
+   "start": 319.803,
+   "end": 324.193,
    "en": "Many search applications combine text with structured attributes."
   },
   {
    "take": "07",
-   "start": 325.793,
-   "end": 330.093,
+   "start": 324.193,
+   "end": 328.493,
    "en": "Here, every document was given a custodian, as in a legal review."
   },
   {
    "take": "07",
-   "start": 330.203,
-   "end": 332.763,
+   "start": 328.603,
+   "end": 331.163,
    "en": "In Vertica the attribute is a column,"
   },
   {
    "take": "07",
-   "start": 332.763,
-   "end": 337.333,
+   "start": 331.163,
+   "end": 335.733,
    "en": "and attaching it to the index took half a second on the email collection."
   },
   {
    "take": "07",
-   "start": 337.333,
-   "end": 342.883,
+   "start": 335.733,
+   "end": 341.283,
    "en": "MongoDB rewrote and reindexed every document, which took twenty-seven seconds."
   },
   {
    "take": "07",
-   "start": 342.883,
-   "end": 349.795,
-   "en": "Restricting the top ten to custodians on legal hold was four times faster in V-F-T-S."
+   "start": 341.283,
+   "end": 347.628,
+   "en": "Restricting the top ten to custodians on legal hold was four times faster in VFTS."
   },
   {
    "take": "07",
-   "start": 349.953,
-   "end": 355.563,
+   "start": 348.353,
+   "end": 353.963,
    "en": "The largest difference was in faceting, counting all matches of a query per custodian:"
   },
   {
    "take": "07",
-   "start": 355.807,
-   "end": 360.943,
-   "en": "under one millisecond in V-F-T-S on the nine-million-passage collection,"
+   "start": 354.207,
+   "end": 359.343,
+   "en": "under one millisecond in VFTS on the nine-million-passage collection,"
   },
   {
    "take": "07",
-   "start": 360.943,
-   "end": 366.113,
+   "start": 359.343,
+   "end": 364.513,
    "en": "against two hundred and eleven in MongoDB, a factor of forty-eight."
   },
   {
    "take": "08",
-   "start": 368.213,
-   "end": 373.583,
+   "start": 366.613,
+   "end": 371.983,
    "en": "Freshness measures the delay between writing a document and finding it in search results."
   },
   {
    "take": "08",
-   "start": 373.285,
-   "end": 377.683,
-   "en": "V-F-T-S searches committed rows directly,"
+   "start": 372.423,
+   "end": 376.083,
+   "en": "VFTS searches committed rows directly,"
   },
   {
    "take": "08",
-   "start": 377.683,
-   "end": 382.683,
+   "start": 376.083,
+   "end": 381.083,
    "en": "so a new document was found twenty-five milliseconds after the write began."
   },
   {
    "take": "08",
-   "start": 382.807,
-   "end": 387.083,
+   "start": 381.207,
+   "end": 385.483,
    "en": "MongoDB Search indexes asynchronously, from the change stream,"
   },
   {
    "take": "08",
-   "start": 387.083,
-   "end": 390.183,
+   "start": 385.483,
+   "end": 388.583,
    "en": "and the delay was about eight hundred milliseconds."
   },
   {
    "take": "08",
-   "start": 390.183,
-   "end": 395.563,
+   "start": 388.583,
+   "end": 393.963,
    "en": "MongoDB's built-in text index is updated within the write, and was faster still,"
   },
   {
    "take": "08",
-   "start": 395.563,
-   "end": 398.683,
+   "start": 393.963,
+   "end": 397.083,
    "en": "at three milliseconds, with the query limits noted earlier."
   },
   {
    "take": "09",
-   "start": 404.963,
-   "end": 408.723,
-   "en": "From the start of a write until a search finds the new document,"
+   "start": 399.383,
+   "end": 403.453,
+   "en": "Real servers do not always hold the whole index in memory."
   },
   {
    "take": "09",
-   "start": 408.177,
-   "end": 414.205,
-   "en": "V-F-T-S took twenty-five milliseconds, and MongoDB Search eight hundred:"
+   "start": 403.453,
+   "end": 408.733,
+   "en": "In this test, each system served thirty-two clients while its memory was taken away,"
   },
   {
    "take": "09",
-   "start": 413.971,
-   "end": 416.393,
-   "en": "thirty-two times longer."
+   "start": 408.733,
+   "end": 414.173,
+   "en": "step by step, down to a tenth of the larger index, with the rest on disk."
   },
   {
    "take": "09",
-   "start": 416.447,
-   "end": 419.293,
-   "en": "MongoDB acknowledges the write itself sooner,"
+   "start": 414.173,
+   "end": 419.773,
+   "en": "Since version zero point seven, VFTS reads only the pages a search touches."
   },
   {
    "take": "09",
-   "start": 419.293,
-   "end": 424.533,
-   "en": "in about two milliseconds against fourteen; both are instant for a person."
+   "start": 419.773,
+   "end": 421.343,
+   "en": "On the email collection,"
   },
   {
    "take": "09",
-   "start": 424.561,
-   "end": 427.953,
-   "en": "Under sustained load, with one document per request,"
+   "start": 421.343,
+   "end": 425.693,
+   "en": "VFTS kept about six thousand searches per second all the way down."
   },
   {
    "take": "09",
-   "start": 427.953,
-   "end": 432.513,
-   "en": "MongoDB accepted four to eight times as many inserts per second."
+   "start": 425.758,
+   "end": 429.933,
+   "en": "MongoDB Search held about two and a half thousand until the last step,"
   },
   {
    "take": "09",
-   "start": 432.643,
+   "start": 429.933,
    "end": 434.893,
-   "en": "Vertica is designed to load in batches,"
+   "en": "and then fell to four per second, reading one and a half gigabytes per second from disk,"
   },
   {
    "take": "09",
    "start": 434.893,
-   "end": 440.233,
-   "en": "so a high-rate stream of single documents is best batched on its way into Vertica."
+   "end": 437.573,
+   "en": "where VFTS read almost nothing."
   },
   {
    "take": "09",
-   "start": 440.233,
-   "end": 445.263,
-   "en": "The index V-F-T-S stores in the database was the smaller one on every collection,"
+   "start": 437.632,
+   "end": 441.213,
+   "en": "On the nine-million-passage collection, at a tenth of the memory,"
   },
   {
    "take": "09",
-   "start": 445.263,
-   "end": 450.113,
+   "start": 441.23,
+   "end": 446.428,
+   "en": "VFTS still served seven hundred per second, and MongoDB Search forty."
+  },
+  {
+   "take": "09",
+   "start": 446.652,
+   "end": 451.173,
+   "en": "Started cold, with a quarter of the memory, the difference was larger still:"
+  },
+  {
+   "take": "09",
+   "start": 451.223,
+   "end": 454.733,
+   "en": "more than seven thousand searches per second for VFTS,"
+  },
+  {
+   "take": "09",
+   "start": 454.733,
+   "end": 457.173,
+   "en": "and seventy-two for MongoDB Search."
+  },
+  {
+   "take": "10",
+   "start": 463.403,
+   "end": 464.753,
+   "en": "With its new journal,"
+  },
+  {
+   "take": "10",
+   "start": 464.753,
+   "end": 469.923,
+   "en": "VFTS version zero point eight acknowledges a write once it is safely on disk,"
+  },
+  {
+   "take": "10",
+   "start": 470.083,
+   "end": 474.323,
+   "en": "as MongoDB does, and copies the documents into Vertica behind it."
+  },
+  {
+   "take": "10",
+   "start": 474.763,
+   "end": 479.803,
+   "en": "Here, thirty-two clients sent a hundred thousand new emails, one per request."
+  },
+  {
+   "take": "10",
+   "start": 480.423,
+   "end": 482.263,
+   "en": "MongoDB took fourteen seconds."
+  },
+  {
+   "take": "10",
+   "start": 482.903,
+   "end": 488.063,
+   "en": "VFTS acknowledged them in four and a half, and all of them were searchable after five."
+  },
+  {
+   "take": "10",
+   "start": 488.608,
+   "end": 492.413,
+   "en": "Across the benchmark, with one document per request,"
+  },
+  {
+   "take": "10",
+   "start": 492.413,
+   "end": 497.903,
+   "en": "VFTS put two point six to three point seven times as many documents per second into the table,"
+  },
+  {
+   "take": "10",
+   "start": 498.163,
+   "end": 501.263,
+   "en": "and answered a single write in about half a millisecond."
+  },
+  {
+   "take": "10",
+   "start": 501.713,
+   "end": 503.673,
+   "en": "In batches of a hundred or a thousand,"
+  },
+  {
+   "take": "10",
+   "start": 503.993,
+   "end": 507.783,
+   "en": "it wrote two point four to three point six times as many on the emails."
+  },
+  {
+   "take": "10",
+   "start": 508.373,
+   "end": 512.483,
+   "en": "On the short web passages, the two were level with a hundred per request,"
+  },
+  {
+   "take": "10",
+   "start": 512.483,
+   "end": 515.95,
+   "en": "and VFTS was two and a half times faster with a thousand."
+  },
+  {
+   "take": "10",
+   "start": 516.413,
+   "end": 521.283,
+   "en": "The index VFTS stores in the database was the smaller one on every collection,"
+  },
+  {
+   "take": "10",
+   "start": 521.663,
+   "end": 526.203,
    "en": "at sixty-six to eighty-nine percent of the size of MongoDB Search's index."
   },
   {
-   "take": "09",
-   "start": 450.138,
-   "end": 454.073,
+   "take": "10",
+   "start": 526.863,
+   "end": 530.263,
    "en": "MongoDB Search keeps the smaller copy on each search node."
   },
   {
-   "take": "09",
-   "start": 453.665,
-   "end": 458.993,
-   "en": "V-F-T-S made its index searchable sooner on three of the five collections;"
+   "take": "10",
+   "start": 530.823,
+   "end": 535.043,
+   "en": "VFTS made its index searchable sooner on three of the five collections;"
   },
   {
-   "take": "09",
-   "start": 459.123,
-   "end": 464.573,
+   "take": "10",
+   "start": 535.663,
+   "end": 540.683,
    "en": "including the merge into one segment, MongoDB Search completed the full build sooner."
   },
   {
-   "take": "09",
-   "start": 464.573,
-   "end": 466.813,
-   "en": "The document store is optional."
+   "take": "11",
+   "start": 543.18,
+   "end": 547.06,
+   "en": "Three versions of VFTS came out of this comparison."
   },
   {
-   "take": "09",
-   "start": 466.813,
-   "end": 472.913,
-   "en": "It is what makes V-F-T-S reads by key three to almost five times faster than MongoDB,"
+   "take": "11",
+   "start": 547.06,
+   "end": 552.64,
+   "en": "Version zero point six added a document store, with three ways of serving documents,"
   },
   {
-   "take": "09",
-   "start": 472.913,
-   "end": 475.393,
-   "en": "at the cost of a copy of the text on disk."
+   "take": "11",
+   "start": 552.64,
+   "end": 553.87,
+   "en": "and HTTP writes."
   },
   {
-   "take": "10",
-   "start": 479.347,
-   "end": 482.917,
-   "en": "V-F-T-S version zero point six added four components for this comparison."
+   "take": "11",
+   "start": 553.87,
+   "end": 560.48,
+   "en": "Version zero point seven made a node need in memory only the part of the index its searches touch,"
   },
   {
-   "take": "10",
-   "start": 483.577,
-   "end": 487.837,
-   "en": "A document store, created with a single procedure call, refresh docs."
+   "take": "11",
+   "start": 560.48,
+   "end": 564.09,
+   "en": "and can split an index across the nodes of a cluster."
   },
   {
-   "take": "10",
-   "start": 488.317,
-   "end": 492.517,
-   "en": "Three ways of serving documents: from the store through the search session,"
+   "take": "11",
+   "start": 564.112,
+   "end": 567.12,
+   "en": "Version zero point eight added writes in batches,"
   },
   {
-   "take": "10",
-   "start": 492.877,
-   "end": 496.937,
-   "en": "directly from the HTTP front end, or from the table itself,"
+   "take": "11",
+   "start": 567.12,
+   "end": 571.64,
+   "en": "and a journal that acknowledges a write as soon as it is safely on disk."
   },
   {
-   "take": "10",
-   "start": 496.937,
-   "end": 499.037,
-   "en": "which applies row access policies."
-  },
-  {
-   "take": "10",
-   "start": 499.597,
-   "end": 501.837,
-   "en": "HTTP writes with group commit."
-  },
-  {
-   "take": "10",
-   "start": 502.047,
-   "end": 507.157,
-   "en": "And a command-line tool that lists the terms a pattern or stem expands to,"
-  },
-  {
-   "take": "10",
-   "start": 507.567,
-   "end": 511.117,
-   "en": "which was used to give both systems identical query expansions."
-  },
-  {
-   "take": "10",
-   "start": 511.637,
-   "end": 515.797,
+   "take": "11",
+   "start": 571.64,
+   "end": 576.14,
    "en": "Each is documented in the repository with its syntax and a complete example."
   },
   {
-   "take": "11",
-   "start": 522.083,
-   "end": 525.303,
+   "take": "12",
+   "start": 582.52,
+   "end": 585.61,
    "en": "In summary: on read and search workloads,"
   },
   {
-   "take": "11",
-   "start": 525.303,
-   "end": 529.913,
-   "en": "Vertica with V-F-T-S was faster than MongoDB in nearly every test,"
+   "take": "12",
+   "start": 585.61,
+   "end": 590.23,
+   "en": "Vertica with VFTS was faster than MongoDB in nearly every test,"
   },
   {
-   "take": "11",
-   "start": 530.333,
-   "end": 532.398,
+   "take": "12",
+   "start": 590.23,
+   "end": 592.71,
    "en": "typically by a factor of three to five,"
   },
   {
-   "take": "11",
-   "start": 532.563,
-   "end": 536.133,
+   "take": "12",
+   "start": 592.81,
+   "end": 596.27,
    "en": "and by much more on faceting and on adding attributes,"
   },
   {
-   "take": "11",
-   "start": 536.133,
-   "end": 538.493,
+   "take": "12",
+   "start": 596.49,
+   "end": 598.59,
    "en": "while returning the same search results."
   },
   {
-   "take": "11",
-   "start": 539.173,
-   "end": 542.443,
-   "en": "It also made new documents searchable thirty-two times sooner,"
+   "take": "12",
+   "start": 599.01,
+   "end": 604.09,
+   "en": "It made new documents searchable thirty-two times sooner, stored the smaller index,"
   },
   {
-   "take": "11",
-   "start": 542.443,
-   "end": 544.613,
-   "en": "and stored the smaller index."
+   "take": "12",
+   "start": 604.33,
+   "end": 607.17,
+   "en": "and was many times faster with a tenth of the memory."
   },
   {
-   "take": "11",
-   "start": 545.413,
-   "end": 549.693,
-   "en": "MongoDB remains the stronger choice for high rates of single-document writes,"
+   "take": "12",
+   "start": 607.69,
+   "end": 612.35,
+   "en": "With version zero point eight it also wrote new documents faster than MongoDB,"
   },
   {
-   "take": "11",
-   "start": 550.083,
-   "end": 552.433,
-   "en": "and it completes a full index build sooner."
+   "take": "12",
+   "start": 612.52,
+   "end": 615.09,
+   "en": "or as fast, in every write test."
   },
   {
-   "take": "11",
-   "start": 552.993,
-   "end": 555.853,
+   "take": "12",
+   "start": 615.75,
+   "end": 618.43,
+   "en": "MongoDB completes a full index build sooner,"
+  },
+  {
+   "take": "12",
+   "start": 618.43,
+   "end": 621.79,
+   "en": "and keeps the smaller copy of the index on each search node."
+  },
+  {
+   "take": "12",
+   "start": 622.21,
+   "end": 626.19,
+   "en": "These are minimum numbers for Vertica: one machine, one node."
+  },
+  {
+   "take": "12",
+   "start": 626.75,
+   "end": 629.89,
+   "en": "More nodes, including Vertica's new compute-only nodes,"
+  },
+  {
+   "take": "12",
+   "start": 629.89,
+   "end": 632.37,
+   "en": "and more memory add capacity for sure,"
+  },
+  {
+   "take": "12",
+   "start": 632.85,
+   "end": 637.41,
+   "en": "and Vertica twenty-six point four adds performance improvements that are not included here."
+  },
+  {
+   "take": "12",
+   "start": 637.77,
+   "end": 640.83,
    "en": "As always, the right choice depends on the workload."
   },
   {
-   "take": "12",
-   "start": 558.703,
-   "end": 562.903,
+   "take": "13",
+   "start": 642.47,
+   "end": 646.55,
    "en": "All scripts, raw results and charts are published on GitHub,"
   },
   {
-   "take": "12",
-   "start": 562.406,
-   "end": 567.196,
-   "en": "in the repository vertica vs mongodb, together with V-F-T-S version zero point six,"
+   "take": "13",
+   "start": 646.55,
+   "end": 652.835,
+   "en": "in the repository vertica vs mongodb, together with VFTS version zero point eight,"
   },
   {
-   "take": "12",
-   "start": 567.293,
-   "end": 571.593,
+   "take": "13",
+   "start": 653.01,
+   "end": 657.04,
    "en": "so every number in this video can be reproduced on your own hardware."
   },
   {
-   "take": "12",
-   "start": 572.073,
-   "end": 574.833,
+   "take": "13",
+   "start": 657.04,
+   "end": 660.16,
    "en": "We recommend doing exactly that before choosing."
   }
  ]

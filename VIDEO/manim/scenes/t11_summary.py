@@ -70,7 +70,12 @@ def build(f, tk):
             (icon_nodes(VFTS, 0.4), "more nodes, including the new compute-only nodes: more capacity"),
             (icon_db(VFTS, 0.4), "more memory: more of the index in memory"),
             (icon_bolt(AMBER, 0.4), "Vertica 26.4 performance improvements: not included here")]
-    g = VGroup(*[VGroup(i, body(t, size=22, color=WHITE_SOFT)).arrange(RIGHT, buff=0.3) for i, t in rows]).arrange(DOWN, buff=0.38, aligned_edge=LEFT)
+    g = VGroup()
+    for i, t in rows:     # a fixed column for the icons, so every line starts at the same x
+        slot = Rectangle(width=0.55, height=0.45).set_stroke(width=0).set_fill(opacity=0)
+        i.move_to(slot)
+        g.add(VGroup(VGroup(slot, i), body(t, size=22, color=WHITE_SOFT)).arrange(RIGHT, buff=0.25))
+    g.arrange(DOWN, buff=0.38, aligned_edge=LEFT)
     g.move_to([0, -0.5, 0])
     f.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.12) for r in g[:1]], lag_ratio=0.2), run_time=0.5)
     f.at(tk, "More nodes")

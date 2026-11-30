@@ -105,14 +105,14 @@ def build(f, tk):
     f.head(["Less memory ", ("than the index.", VFTS)], sub="the same memory for both: a share of the larger index, the rest on disk")
     clock, T, g, live = dashboard(f, "enron", "Enron, 517,401 emails", 8000, [(0, "0"), (2000, "2,000"), (4000, "4,000"), (6000, "6,000"), (8000, "8,000")])
     f.at(tk, "In this test")
-    f.play(clock.animate.set_value(T), run_time=max(4.0, f.cue(tk, "where VFTS read almost nothing", end=True) - f.now()), rate_func=linear)
+    f.play(clock.animate.set_value(T), run_time=max(4.0, f.cue(tk, "where VFTS read almost nothing", end=True) - 0.7 - f.now()), rate_func=linear)
 
     f.at(tk, "On the nine-million-passage collection", early=0.3)
     f.play(FadeOut(VGroup(g, live)), run_time=0.4)
     f.remove(live)
     clock2, T2, g2, live2 = dashboard(f, "msmarco", "MS MARCO, 8,841,823 passages", 4000,
                                       [(0, "0"), (1000, "1,000"), (2000, "2,000"), (3000, "3,000"), (4000, "4,000")])
-    f.play(clock2.animate.set_value(T2), run_time=max(3.0, f.cue(tk, "and MongoDB Search forty", end=True) - f.now()), rate_func=linear)
+    f.play(clock2.animate.set_value(T2), run_time=max(3.0, f.cue(tk, "and MongoDB Search forty", end=True) - 0.7 - f.now()), rate_func=linear)
 
     f.at(tk, "Started cold", early=0.3)
     f.play(FadeOut(VGroup(g2, live2)), run_time=0.4)
